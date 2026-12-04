@@ -38,7 +38,7 @@ const Index = () => {
       peakCcu: 2500,
       role: "Live Ops",
       gameLink: "https://www.roblox.com/games/126818665690549/1-Tongue-Swing",
-      groupLink: "https://www.roblox.com/communities/260417653"
+      groupLink: "https://www.roblox.com/communities/260417653/Spinning-Top-Games"
     },
     {
       title: "PlaneNG",
