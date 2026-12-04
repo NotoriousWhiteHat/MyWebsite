@@ -14,7 +14,6 @@ const UNIVERSE_IDS = [
   8620685718,  // Don't Get Crushed By 67
   7935634976,  // The Lost Front
   8080863905,  // Slap Duels
-  8313824597,  // Emote RNG
   7093527744,  // Arcane Conquest
   7645013075,  // The Mexican Border
   9619579678,  // Climb Staircase For Brainrots
@@ -48,7 +47,6 @@ const PEAK_CCU_VALUES = [
   47900,  // Don't Get Crushed By 67
   22600,  // The Lost Front
   13600,  // Slap Duels
-  7400,   // Emote RNG
   8000,   // Arcane Conquest
   7400,   // The Mexican Border
   800,    // The Robine
