@@ -29,6 +29,7 @@ const UNIVERSE_IDS = [
   10773711031, // key car
   6147671296, // lucky islands
   10778253508, //plane ng
+  10769548457, // toungue
 ];
 
 // Roblox profile shown on the About section
@@ -62,6 +63,7 @@ const PEAK_CCU_VALUES = [
   17000, // key for car
   22000, // lucky islands
   4400, // planeng
+  2500, // tongue
 
 ];
 
