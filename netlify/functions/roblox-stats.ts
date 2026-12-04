@@ -29,6 +29,7 @@ const UNIVERSE_IDS = [
   10775916991, // dino
   10773711031, // key car
   6147671296, // lucky islands
+  10778253508, //plane ng
 ];
 
 // Roblox profile shown on the About section
@@ -62,6 +63,7 @@ const PEAK_CCU_VALUES = [
   1100, // dino
   17000, // key for car
   22000, // lucky islands
+  4400, // planeng
 
 ];
 
