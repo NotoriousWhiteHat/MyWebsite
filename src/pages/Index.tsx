@@ -31,6 +31,16 @@ const Index = () => {
       groupLink: "https://www.roblox.com/communities/275883088/Toes-on-Fire-Games"
     },
     {
+      title: "PlaneNG",
+      image: "https://i.imgur.com/hY6DXgY.png",
+      universeId: "10778253508",
+      visits: "2.3B",
+      peakCcu: 4400,
+      role: "Live Ops",
+      gameLink: "https://www.roblox.com/games/137950688280108/PlaneNG",
+      groupLink: "https://www.roblox.com/communities/599717344/pull-up-terrain-terrain"
+    },
+    {
       title: "Lucky Islands",
       image: "https://i.imgur.com/s478CUs.png",
       universeId: "6147671296",
