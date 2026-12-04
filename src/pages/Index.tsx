@@ -31,8 +31,18 @@ const Index = () => {
       groupLink: "https://www.roblox.com/communities/275883088/Toes-on-Fire-Games"
     },
     {
+      title: " +1 Tongue Swing👅",
+      image: "https://files.catbox.moe/mu4uhr.png",
+      universeId: "10769548457",
+      visits: "2.3B",
+      peakCcu: 2500,
+      role: "Live Ops",
+      gameLink: "https://www.roblox.com/games/126818665690549/1-Tongue-Swing",
+      groupLink: "https://www.roblox.com/communities/260417653"
+    },
+    {
       title: "PlaneNG",
-      image: "https://i.imgur.com/hY6DXgY.png",
+      image: "https://files.catbox.moe/uqqswh.png",
       universeId: "10778253508",
       visits: "2.3B",
       peakCcu: 4400,
@@ -189,16 +199,6 @@ const Index = () => {
       role: "Lead developer - scripting, building, UI",
       gameLink: "https://www.roblox.com/games/87615892291241/BANK-The-Mexican-Border-RP",
       groupLink: "https://www.roblox.com/communities/35952306/The-Mexican-Border-RP#!/about"
-    },
-    {
-      title: "Emote RNG",
-      image: "https://i.imgur.com/PIvsmzQ.png",
-      universeId: "8313824597",
-      visits: "9.9M",
-      peakCcu: 7400,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/132768306953643/Emote-RNG",
-      groupLink: "https://www.roblox.com/communities/6264771/Emote-Clan#!/about"
     },
     {
       title: "Build a Mini Golf",
