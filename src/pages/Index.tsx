@@ -85,7 +85,7 @@ const Index = () => {
       image: "https://i.imgur.com/nZEB9uv.png",
       universeId: "10776408857",
       visits: "2.3B",
-      peakCcu: 60000,
+      peakCcu: 180000,
       role: "Live Ops",
       gameLink: "https://www.roblox.com/games/120413462077800/Steal-with-Spider-Arms",
       groupLink: "https://www.roblox.com/communities/223039393/Myth-Records"
