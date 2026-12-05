@@ -58,7 +58,7 @@ const PEAK_CCU_VALUES = [
   13000, // dqr
   60000, // DQ
   7400, // TNT Sandbox
-  60000, // spider
+  180000, // spider
   1100, // dino
   17000, // key for car
   22000, // lucky islands
