@@ -6,7 +6,7 @@ import Odometer from "@/components/site/Odometer";
 import GameCard from "@/components/site/GameCard";
 import Reveal from "@/components/site/Reveal";
 import LiveDot from "@/components/site/LiveDot";
-import { spiderArmsDaily, spiderArmsSummary } from "@/data/growth";
+import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
 
@@ -295,25 +295,25 @@ const Index = () => {
         <div className="mx-auto max-w-7xl">
           <Heading
             kicker="Growth · Steal with Spider Arms"
-            title="12K to 1.4M daily players in 12 days."
-            sub="Daily active users from the game's Roblox analytics. I work on it as live ops."
+            title="From 8K to 174K players online after I joined."
+            sub="Peak concurrent players per day, from the game's Roblox analytics. I started on live ops on Nov 26."
           />
           <Reveal className="grid gap-5 lg:grid-cols-[1fr_300px]">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-8">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-2 md:px-0">
-                <span className="font-semibold text-white">Daily players</span>
+                <span className="font-semibold text-white">Peak players online, per day</span>
                 <span className="text-xs text-zinc-500">{spiderArmsSummary.period} · UTC</span>
               </div>
               <Suspense fallback={<div className="h-[280px] md:h-[360px]" />}>
-                <GrowthChart data={spiderArmsDaily} />
+                <GrowthChart data={spiderArmsCcu} marker={{ day: spiderArmsSummary.joined, label: "I joined" }} />
               </Suspense>
             </div>
             <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
               {[
-                { v: "116×", l: "Daily players, first day to day 12" },
-                { v: "1.41M", l: "Daily players on Dec 4" },
+                { v: `${Math.round(spiderArmsSummary.peak / spiderArmsSummary.bestBefore)}×`, l: "Peak CCU vs. the best day before I joined" },
+                { v: "174K", l: "Peak players online (Dec 5)" },
+                { v: "8.2K", l: "Best peak before Nov 26" },
                 { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
-                { v: `${Math.round(spiderArmsSummary.playtimeMin)} min`, l: "Playtime per player per day" },
               ].map((x) => (
                 <div key={x.l} className="flex flex-col justify-center rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-5">
                   <div className="font-display text-3xl text-white">{x.v}</div>
