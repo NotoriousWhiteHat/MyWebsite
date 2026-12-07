@@ -70,23 +70,23 @@ const StackedGames = ({ items }: { items: Item[] }) => {
                 </div>
               </a>
 
-              <div className="flex flex-col p-6 md:p-10">
-                <span className="font-display text-6xl leading-none text-[var(--red)] md:text-8xl">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="font-display mt-6 text-3xl leading-[1.05] text-white md:text-4xl">{g.title}</h3>
-                <p className="mt-3 text-zinc-400">{g.role}</p>
+              <div className="flex flex-col p-5 md:p-10">
+                <span className="font-display text-4xl leading-none text-[var(--red)] md:text-8xl">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="font-display mt-3 text-2xl leading-[1.05] text-white md:mt-6 md:text-4xl">{g.title}</h3>
+                <p className="mt-2 text-sm text-zinc-400 md:mt-3 md:text-base">{g.role}</p>
 
-                <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-[var(--line)] pt-6">
+                <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-4 md:mt-8 md:gap-6 md:pt-6">
                   <div>
                     <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Peak CCU</dt>
-                    <dd className="font-display mt-1 text-3xl text-white">{formatCompact(g.peak)}</dd>
+                    <dd className="font-display mt-1 text-2xl text-white md:text-3xl">{formatCompact(g.peak)}</dd>
                   </div>
                   <div>
                     <dt className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Visits</dt>
-                    <dd className="font-display mt-1 text-3xl text-white">{isLive ? formatCompact(g.live!.visits) : g.visits}</dd>
+                    <dd className="font-display mt-1 text-2xl text-white md:text-3xl">{isLive ? formatCompact(g.live!.visits) : g.visits}</dd>
                   </div>
                 </dl>
 
-                <div className="mt-auto flex gap-3 pt-8">
+                <div className="mt-auto flex gap-3 pt-5 md:pt-8">
                   <a
                     href={g.gameLink}
                     target="_blank"

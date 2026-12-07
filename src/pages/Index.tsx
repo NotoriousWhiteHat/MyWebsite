@@ -245,6 +245,13 @@ const Index = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stats]);
 
+  // When live data re-sorts the swipe row on phones, start it back at the first card.
+  const order = rest.map((p) => p.universeId).join(",");
+  useEffect(() => {
+    const row = document.getElementById("more-games");
+    if (row) row.scrollLeft = 0;
+  }, [order]);
+
   const playing = !isLoading && stats && stats.currentlyPlaying > 0 ? stats.currentlyPlaying : null;
   const sessions = stats?.playSessions ? formatNumber(stats.playSessions) : "3.5B+";
   const peak = stats?.peakCCU ? formatNumber(stats.peakCCU) : "592K+";
@@ -262,7 +269,7 @@ const Index = () => {
       <Nav />
 
       {/* HERO */}
-      <header data-snap className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-10 pt-28">
+      <header data-snap className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-4 pb-10 pt-28 sm:px-6">
         <HeroWall />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
@@ -271,7 +278,7 @@ const Index = () => {
           <p className="hero-in mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 sm:text-xs sm:tracking-[0.3em]" style={{ animationDelay: "250ms" }}>
             Roblox scripter · Live ops · Anti-cheat
           </p>
-          <h1 className="font-display text-[clamp(2.75rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
+          <h1 className="font-display text-[clamp(2.4rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
             <span className="whitespace-nowrap">
               <DecodeText text="NOTORIOUS" delay={350} />
               <span className="text-[var(--red)]">.</span>
@@ -398,18 +405,20 @@ const Index = () => {
         <AmbientArt images={rest.map((p) => p.image)} active={hoverArt ?? rest[0]?.image ?? null} strength={hoverArt ? 0.38 : 0.26} />
         <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1340px]">
           <div className="mb-6 flex items-end justify-between gap-4">
-            <h3 className="font-display text-2xl text-white md:text-3xl">Everything else</h3>
-            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <h3 className="font-display text-2xl text-white md:text-3xl">
+              Everything else <span className="ml-1 align-middle text-xs font-sans font-semibold text-zinc-500 sm:hidden">swipe →</span>
+            </h3>
+            <span className="hidden items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 sm:flex">
               <LiveDot /> Sorted by players now
             </span>
           </div>
-          <SpotlightGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <SpotlightGrid id="more-games" className="-mx-6 flex scroll-px-6 snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
             {(showAll ? rest : rest.slice(0, 8)).map((p, i) => (
               <Reveal
                 key={p.universeId}
                 delay={(i % 8) * 70}
                 onHover={(on) => setHoverArt(on ? p.image : null)}
-                className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}
+                className={`w-[78vw] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none ${!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}`}
               >
                 <Spot>
                   <GameCard {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />

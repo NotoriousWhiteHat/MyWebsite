@@ -4,7 +4,7 @@ import { useRef, type ReactNode } from "react";
  * A grid where a soft red spotlight follows the cursor across every card at once,
  * lighting up card borders as it passes over them.
  */
-const SpotlightGrid = ({ children, className = "" }: { children: ReactNode; className?: string }) => {
+const SpotlightGrid = ({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   const onMove = (e: React.MouseEvent) => {
@@ -19,7 +19,7 @@ const SpotlightGrid = ({ children, className = "" }: { children: ReactNode; clas
   };
 
   return (
-    <div ref={ref} onMouseMove={onMove} onMouseLeave={() => ref.current?.style.setProperty("--spot", "0")} className={className}>
+    <div id={id} ref={ref} onMouseMove={onMove} onMouseLeave={() => ref.current?.style.setProperty("--spot", "0")} className={className}>
       {children}
     </div>
   );
