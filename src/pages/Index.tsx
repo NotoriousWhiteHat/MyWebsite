@@ -242,6 +242,7 @@ const Index = () => {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    if (!location.hash) lenis.scrollTo(0, { immediate: true });
     let raf = 0;
     const loop = (t: number) => {
       lenis?.raf(t);
