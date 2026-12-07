@@ -13,7 +13,6 @@ import ScrollType from "@/components/site/ScrollType";
 import StackedGames from "@/components/site/StackedGames";
 import FillWord from "@/components/site/FillWord";
 import Lenis from "lenis";
-import Snap from "lenis/snap";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
@@ -244,10 +243,6 @@ const Index = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     if (!location.hash) lenis.scrollTo(0, { immediate: true });
-    // When you stop scrolling near the start of a section, settle onto it so each screen lines up.
-    const snap = new Snap(lenis, { type: "proximity", distanceThreshold: "30%", debounce: 250, duration: 0.7 });
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-snap]"));
-    const removeSnaps = snap.addElements(els, { align: "start" });
     let raf = 0;
     const loop = (t: number) => {
       lenis?.raf(t);
@@ -256,8 +251,6 @@ const Index = () => {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
-      removeSnaps();
-      snap.destroy();
       lenis?.destroy();
       lenis = null;
     };
