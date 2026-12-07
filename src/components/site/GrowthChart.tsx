@@ -21,7 +21,7 @@ const TooltipBox = ({ active, payload }: { active?: boolean; payload?: { payload
 
 /** Single-series area chart of daily active users. */
 const GrowthChart = ({ data, marker }: { data: Point[]; marker?: { day: string; label: string } }) => (
-  <div className="h-[280px] w-full md:h-[360px]" role="img" aria-label="Daily peak concurrent players, rising from about 8 thousand before Nov 26 to a peak of 174 thousand on Dec 5">
+  <div className="h-[260px] w-full md:h-[min(380px,45svh)]" role="img" aria-label="Daily peak concurrent players, rising from about 8 thousand before Nov 26 to a peak of 174 thousand on Dec 5">
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
         <defs>

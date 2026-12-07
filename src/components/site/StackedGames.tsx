@@ -59,9 +59,9 @@ const StackedGames = ({ items }: { items: Item[] }) => {
           >
             <div
               ref={(el) => (cards.current[i] = el)}
-              className="grid origin-top overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--ink-2)] shadow-[0_-20px_60px_rgba(0,0,0,0.6)] will-change-transform md:grid-cols-[1.35fr_1fr]"
+              className="grid origin-top overflow-hidden rounded-3xl md:h-[min(540px,calc(100svh-150px))] border border-[var(--line)] bg-[var(--ink-2)] shadow-[0_-20px_60px_rgba(0,0,0,0.6)] will-change-transform md:grid-cols-[1.35fr_1fr]"
             >
-              <a href={g.gameLink} target="_blank" rel="noopener noreferrer" className="group relative block aspect-video overflow-hidden md:aspect-auto md:min-h-[440px]">
+              <a href={g.gameLink} target="_blank" rel="noopener noreferrer" className="group relative block aspect-video overflow-hidden md:aspect-auto md:h-full">
                 <img src={g.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                 <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/75 px-3 py-1.5 backdrop-blur-sm">
                   <LiveDot on={isLive && g.live!.playing > 0} />

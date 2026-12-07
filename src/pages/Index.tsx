@@ -13,6 +13,7 @@ import ScrollType from "@/components/site/ScrollType";
 import StackedGames from "@/components/site/StackedGames";
 import FillWord from "@/components/site/FillWord";
 import Lenis from "lenis";
+import Snap from "lenis/snap";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
@@ -30,7 +31,7 @@ let lenis: Lenis | null = null;
 const scrollTo = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -24 });
+  if (lenis) lenis.scrollTo(el);
   else el.scrollIntoView({ behavior: "smooth" });
 };
 const scrollTop = () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -106,7 +107,7 @@ const Nav = () => {
 const WorkedWith = () => {
   const row = [...workedWith, ...workedWith, ...workedWith];
   return (
-    <section aria-label="Worked with" className="relative border-y border-[var(--line)] bg-[var(--ink)] py-8">
+    <div aria-label="Worked with" className="relative border-y border-[var(--line)] bg-[var(--ink)] py-8">
       <div className="mx-auto mb-5 flex max-w-7xl items-center gap-3 px-6 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
         <span className="h-px w-8 bg-[var(--red)]" />
         Worked with
@@ -134,18 +135,18 @@ const WorkedWith = () => {
           ))}
         </ul>
       </div>
-    </section>
+    </div>
   );
 };
 
 /* ---------- Section heading ---------- */
 const Heading = ({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) => (
-  <Reveal className="mb-12 md:mb-16">
+  <Reveal className="mb-8 md:mb-10">
     <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
       <span className="h-px w-8 bg-[var(--red)]" />
       {kicker}
     </div>
-    <h2 className="font-display max-w-3xl text-4xl leading-[1.05] text-white md:text-6xl">{title}</h2>
+    <h2 className="font-display max-w-4xl text-4xl leading-[1.05] text-white md:text-5xl">{title}</h2>
     {sub && <p className="mt-4 max-w-xl text-base text-zinc-400 md:text-lg">{sub}</p>}
   </Reveal>
 );
@@ -159,13 +160,13 @@ const threats = [
 ];
 
 const Services = () => (
-  <section id="services" className="relative bg-[var(--ink)] px-6 py-28 md:py-36">
-    <div className="mx-auto max-w-7xl">
+  <section id="services" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-10 pt-20">
+    <div className="mx-auto w-full max-w-7xl">
       <Heading kicker="What I do" title="Three jobs. One guy who knows the game from both sides." />
       <div className="grid gap-5 lg:grid-cols-3">
-        <Reveal className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-8">
+        <Reveal className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-6 md:p-7">
           <span className="font-display text-sm text-zinc-500">01</span>
-          <h3 className="font-display mt-6 text-3xl text-white">Game dev</h3>
+          <h3 className="font-display mt-4 text-3xl text-white">Game dev</h3>
           <p className="mt-4 text-zinc-400">
             Full systems, gameplay and UI. Lead dev on <span className="text-white">Survive Lava For Anime Fruits</span>,{" "}
             <span className="text-white">Climb Staircase For Brainrots</span> and{" "}
@@ -173,22 +174,22 @@ const Services = () => (
             <span className="text-white">Escape Maze For Brainrots</span> end to end.
           </p>
         </Reveal>
-        <Reveal delay={80} className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-8">
+        <Reveal delay={80} className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-6 md:p-7">
           <span className="font-display text-sm text-zinc-500">02</span>
-          <h3 className="font-display mt-6 text-3xl text-white">Live ops</h3>
+          <h3 className="font-display mt-4 text-3xl text-white">Live ops</h3>
           <p className="mt-4 text-zinc-400">
             Keeping hits growing after launch with regular updates and monetization. Live ops on{" "}
             <span className="text-white">Steal with Spider Arms</span>, <span className="text-white">Lucky Islands</span>,{" "}
             <span className="text-white">Throw Key for Cars</span> and more.
           </p>
         </Reveal>
-        <Reveal delay={160} className="flex flex-col rounded-2xl border border-[var(--red)]/30 bg-gradient-to-b from-[var(--red)]/[0.07] to-[var(--ink-2)] p-8">
+        <Reveal delay={160} className="flex flex-col rounded-2xl border border-[var(--red)]/30 bg-gradient-to-b from-[var(--red)]/[0.07] to-[var(--ink-2)] p-6 md:p-7">
           <span className="font-display text-sm text-[var(--red)]">03</span>
-          <h3 className="font-display mt-6 text-3xl text-white">Anti-cheat</h3>
+          <h3 className="font-display mt-4 text-3xl text-white">Anti-cheat</h3>
           <p className="mt-4 text-zinc-400">I started out finding exploits, so I know where to look. Whitehat work on games like Dungeon Quest and The Lost Front.</p>
-          <ul className="mt-6 divide-y divide-[var(--line)] border-t border-[var(--line)] text-sm">
+          <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)] text-sm">
             {threats.map((t) => (
-              <li key={t.threat} className="flex items-start justify-between gap-4 py-3">
+              <li key={t.threat} className="flex items-start justify-between gap-4 py-2">
                 <span className="font-semibold text-white">{t.threat}</span>
                 <span className="text-right text-zinc-500">
                   <span className="text-[var(--red)]">patched</span> · {t.where}
@@ -243,6 +244,10 @@ const Index = () => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     if (!location.hash) lenis.scrollTo(0, { immediate: true });
+    // When you stop scrolling near the start of a section, settle onto it so each screen lines up.
+    const snap = new Snap(lenis, { type: "proximity", distanceThreshold: "30%", debounce: 250, duration: 0.7 });
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-snap]"));
+    const removeSnaps = snap.addElements(els, { align: "start" });
     let raf = 0;
     const loop = (t: number) => {
       lenis?.raf(t);
@@ -251,6 +256,8 @@ const Index = () => {
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
+      removeSnaps();
+      snap.destroy();
       lenis?.destroy();
       lenis = null;
     };
@@ -289,7 +296,7 @@ const Index = () => {
       <Nav />
 
       {/* HERO */}
-      <header className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-32">
+      <header data-snap className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-10 pt-28">
         <HeroWall />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
@@ -298,7 +305,7 @@ const Index = () => {
           <p className="animate-fade-in mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 sm:text-xs sm:tracking-[0.3em]">
             Roblox scripter · Live ops · Anti-cheat
           </p>
-          <h1 className="font-display text-[clamp(2.75rem,11vw,9.5rem)] leading-[0.9] text-white">
+          <h1 className="font-display text-[clamp(2.75rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
             <span className="whitespace-nowrap">
               <DecodeText text="NOTORIOUS" />
               <span className="text-[var(--red)]">.</span>
@@ -308,17 +315,17 @@ const Index = () => {
             I learned how games break. <span className="text-white">Now I make them unbreakable.</span>
           </p>
 
-          <div className="mt-14 w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-black/40 px-6 py-8 backdrop-blur-sm md:px-10">
+          <div className="mt-[min(3.5rem,5svh)] w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-black/40 px-6 py-[min(2rem,3.5svh)] backdrop-blur-sm md:px-10">
             <div className="flex items-center justify-center gap-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
               <LiveDot on={playing != null} />
               Playing my games right now
             </div>
-            <div className="font-display mt-4 text-[clamp(3rem,11vw,7.5rem)] leading-none text-white">
+            <div className="font-display mt-4 text-[clamp(3rem,min(11vw,13svh),7.5rem)] leading-none text-white">
               <Odometer value={playing} />
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-[min(2.5rem,4svh)] flex flex-col gap-3 sm:flex-row">
             <a
               href={DISCORD_URL}
               target="_blank"
@@ -338,11 +345,10 @@ const Index = () => {
         </div>
       </header>
 
-      <WorkedWith />
-
-      {/* PROOF */}
-      <section className="bg-[var(--ink)] px-6 py-24 md:py-32">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-8">
+      {/* WORKED WITH + PROOF */}
+      <section data-snap className="flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">
+        <WorkedWith />
+        <div className="mx-auto grid w-full max-w-7xl px-6 grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-8">
           {proof.map((p, i) => (
             <Reveal key={p.l} delay={i * 80} className="border-t border-[var(--line)] pt-6">
               <div className="mb-5 h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
@@ -357,42 +363,50 @@ const Index = () => {
       <ScrollType />
 
       {/* GROWTH */}
-      <section className="bg-[var(--ink)] px-6 pb-28 md:pb-36">
-        <div className="mx-auto max-w-7xl">
-          <Heading
-            kicker="Growth · Steal with Spider Arms"
-            title="Joined three days after launch. Helped grow it to 174K players online."
-            sub="Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26, when it was already climbing."
-          />
-          <Reveal className="grid gap-5 lg:grid-cols-[1fr_300px]">
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-8">
-              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-2 md:px-0">
-                <span className="font-semibold text-white">Peak players online, per day</span>
-                <span className="text-xs text-zinc-500">{spiderArmsSummary.period} · UTC</span>
+      <section data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+          <div>
+            <Reveal>
+              <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                <span className="h-px w-8 bg-[var(--red)]" />
+                Growth · Steal with Spider Arms
               </div>
-              <Suspense fallback={<div className="h-[280px] md:h-[360px]" />}>
-                <GrowthChart data={spiderArmsCcu} marker={{ day: spiderArmsSummary.joined, label: "I joined" }} />
-              </Suspense>
-            </div>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
+              <h2 className="font-display text-4xl leading-[1.05] text-white xl:text-5xl">
+                Joined three days after launch. Helped grow it to 174K players online.
+              </h2>
+              <p className="mt-4 text-zinc-400">
+                Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26, when it was already
+                climbing.
+              </p>
+            </Reveal>
+            <Reveal delay={80} className="mt-8 grid grid-cols-2 gap-3">
               {[
                 { v: spiderArmsSummary.peak.toLocaleString("en-US"), l: "Peak hour (Dec 5, 16:00 UTC)" },
                 { v: "59.7K", l: "Peak on Nov 28, 2 days after I joined" },
                 { v: "54–58K", l: "Daily peak every day, Dec 1–4" },
                 { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
               ].map((x) => (
-                <div key={x.l} className="flex flex-col justify-center rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-5">
-                  <div className="font-display text-3xl text-white">{x.v}</div>
-                  <div className="mt-1 text-sm text-zinc-500">{x.l}</div>
+                <div key={x.l} className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] px-4 py-3">
+                  <div className="font-display text-2xl text-white">{x.v}</div>
+                  <div className="mt-0.5 text-xs text-zinc-500">{x.l}</div>
                 </div>
               ))}
+            </Reveal>
+          </div>
+          <Reveal delay={120} className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-6">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-2 md:px-0">
+              <span className="font-semibold text-white">Peak players online, per day</span>
+              <span className="text-xs text-zinc-500">{spiderArmsSummary.period} · UTC</span>
             </div>
+            <Suspense fallback={<div className="h-[260px] md:h-[min(380px,45svh)]" />}>
+              <GrowthChart data={spiderArmsCcu} marker={{ day: spiderArmsSummary.joined, label: "I joined" }} />
+            </Suspense>
           </Reveal>
         </div>
       </section>
 
       {/* WORK */}
-      <section id="work" className="bg-[var(--ink)] px-6 pb-28 pt-8 md:pb-36">
+      <section id="work" data-snap className="bg-[var(--ink)] px-6 pt-24">
         <div className="mx-auto max-w-7xl">
           <Heading
             kicker="Selected work"
@@ -401,19 +415,27 @@ const Index = () => {
           />
           <StackedGames items={featured.map((p) => ({ ...p, peak: peakOf(p.universeId, p.peakCcu), live: liveGames[p.universeId] }))} />
 
-          <div className="mb-8 mt-16 flex items-end justify-between gap-4">
+        </div>
+      </section>
+
+      {/* EVERYTHING ELSE */}
+      <section data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="mb-8 flex items-end justify-between gap-4">
             <h3 className="font-display text-2xl text-white md:text-3xl">Everything else</h3>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
               <LiveDot /> Sorted by players now
             </span>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {(showAll ? rest : rest.slice(0, 8)).map((p) => (
-              <GameCard key={p.universeId} {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+            {(showAll ? rest : rest.slice(0, 8)).map((p, i) => (
+              <div key={p.universeId} className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}>
+                <GameCard {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+              </div>
             ))}
           </div>
           {rest.length > 8 && (
-            <div className="mt-10 flex justify-center">
+            <div className="mt-8 flex justify-center">
               <button
                 onClick={() => {
                   if (showAll) scrollTo("work");
@@ -431,7 +453,7 @@ const Index = () => {
       <Services />
 
       {/* ABOUT */}
-      <section id="about" className="bg-[var(--ink)] px-6 py-28 md:py-36">
+      <section id="about" data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <Reveal>
             <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
@@ -484,9 +506,9 @@ const Index = () => {
       </section>
 
       {/* CTA */}
-      <footer className="relative overflow-hidden bg-[var(--ink)] px-6 pb-10 pt-24 md:pt-32">
+      <footer data-snap className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--ink)] px-6 pb-10 pt-24">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,46,77,0.18),transparent_65%)]" />
-        <div className="relative mx-auto max-w-7xl">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
           <p className="font-display text-2xl text-white md:text-4xl">Let's build something</p>
           <div className="mt-2 md:mt-4">
             <FillWord word="Unbreakable." />
@@ -509,10 +531,10 @@ const Index = () => {
               Roblox profile ↗
             </a>
           </div>
-          <div className="mt-24 flex flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
-            <span>© {new Date().getFullYear()} Notorious</span>
-            <span>Scripting · Live ops · Anti-cheat · Full game dev</span>
-          </div>
+        </div>
+        <div className="relative mx-auto mt-16 flex w-full max-w-7xl flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
+          <span>© {new Date().getFullYear()} Notorious</span>
+          <span>Scripting · Live ops · Anti-cheat · Full game dev</span>
         </div>
       </footer>
     </div>
