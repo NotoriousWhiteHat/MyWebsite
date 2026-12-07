@@ -8,8 +8,11 @@ import Reveal from "@/components/site/Reveal";
 import LiveDot from "@/components/site/LiveDot";
 import DecodeText from "@/components/site/DecodeText";
 import CountUp from "@/components/site/CountUp";
-import TiltCard from "@/components/site/TiltCard";
-import AntiCheatSandbox from "@/components/site/AntiCheatSandbox";
+import HeroWall from "@/components/site/HeroWall";
+import ScrollType from "@/components/site/ScrollType";
+import StackedGames from "@/components/site/StackedGames";
+import FillWord from "@/components/site/FillWord";
+import Lenis from "lenis";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
@@ -23,12 +26,18 @@ const DiscordIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
   </svg>
 );
 
-const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+let lenis: Lenis | null = null;
+const scrollTo = (id: string) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el, { offset: -24 });
+  else el.scrollIntoView({ behavior: "smooth" });
+};
+const scrollTop = () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" }));
 
 /* ---------- Nav ---------- */
 const NAV = [
   ["work", "Work"],
-  ["demo", "Try to cheat"],
   ["services", "Services"],
   ["about", "About"],
 ] as const;
@@ -65,7 +74,7 @@ const Nav = () => {
       </div>
       <nav className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
         <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-black/60 p-1.5 pl-5 backdrop-blur-md">
-          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="font-display mr-3 text-sm text-white" aria-label="Back to top">
+          <button onClick={scrollTop} className="font-display mr-3 text-sm text-white" aria-label="Back to top">
             N<span className="text-[var(--red)]">.</span>
           </button>
           {NAV.map(([id, label]) => (
@@ -228,6 +237,23 @@ const RobloxCard = ({ profile }: { profile?: { followers: number; friends: numbe
 const Index = () => {
   const { stats, isLoading } = useRobloxStats();
   const [showAll, setShowAll] = useState(false);
+
+  // Smooth, weighted scrolling (off for reduced motion and touch, which scrolls natively).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    let raf = 0;
+    const loop = (t: number) => {
+      lenis?.raf(t);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis?.destroy();
+      lenis = null;
+    };
+  }, []);
   const liveGames = stats?.games ?? {};
   const livePeaks = stats?.peaks ?? {};
   const peakOf = (id: string, base: number) => Math.max(base, livePeaks[id] ?? 0);
@@ -258,19 +284,12 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[var(--ink)] text-[var(--bone)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--ink)] text-[var(--bone)]">
       <Nav />
 
       {/* HERO */}
       <header className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-32">
-        {/* Static wall of game thumbnails */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute left-1/2 top-1/2 grid w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] grid-cols-4 gap-4 opacity-[0.22] grayscale md:w-[130%] md:grid-cols-6">
-            {[...projects, ...projects].slice(0, 36).map((p, i) => (
-              <img key={i} src={p.image} alt="" loading="eager" className="aspect-video w-full rounded-xl object-cover" />
-            ))}
-          </div>
-        </div>
+        <HeroWall />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
 
@@ -334,6 +353,8 @@ const Index = () => {
         </div>
       </section>
 
+      <ScrollType />
+
       {/* GROWTH */}
       <section className="bg-[var(--ink)] px-6 pb-28 md:pb-36">
         <div className="mx-auto max-w-7xl">
@@ -377,17 +398,9 @@ const Index = () => {
             title="The biggest games I've worked on."
             sub="Ranked by peak concurrent players. Live counts update every minute."
           />
-          <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((p, i) => (
-              <Reveal key={p.universeId} delay={i * 80}>
-                <TiltCard>
-                  <GameCard {...p} size="lg" rank={i + 1} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
-                </TiltCard>
-              </Reveal>
-            ))}
-          </div>
+          <StackedGames items={featured.map((p) => ({ ...p, peak: peakOf(p.universeId, p.peakCcu), live: liveGames[p.universeId] }))} />
 
-          <div className="mb-8 mt-20 flex items-end justify-between gap-4">
+          <div className="mb-8 mt-16 flex items-end justify-between gap-4">
             <h3 className="font-display text-2xl text-white md:text-3xl">Everything else</h3>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
               <LiveDot /> Sorted by players now
@@ -411,21 +424,6 @@ const Index = () => {
               </button>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* DEMO */}
-      <section id="demo" className="relative bg-[var(--ink)] px-6 py-28 md:py-36">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,46,77,0.08),transparent_60%)]" />
-        <div className="relative mx-auto max-w-7xl">
-          <Heading
-            kicker="Try it"
-            title="Try to cheat. My server is watching."
-            sub="A tiny version of how I protect games: your client says where you are, the server decides. Grab the 3 coins, legit or not."
-          />
-          <Reveal>
-            <AntiCheatSandbox />
-          </Reveal>
         </div>
       </section>
 
@@ -485,28 +483,37 @@ const Index = () => {
       </section>
 
       {/* CTA */}
-      <section className="relative overflow-hidden bg-[var(--red)] px-6 pb-20 pt-32 [clip-path:polygon(0_8%,100%_0,100%_100%,0_100%)] md:pt-40">
-        <div className="mx-auto max-w-7xl">
-          <h2 className="font-display max-w-5xl text-[clamp(2.75rem,8vw,7rem)] leading-[0.95] text-black">
-            Let's build something unbreakable.
-          </h2>
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <footer className="relative overflow-hidden bg-[var(--ink)] px-6 pb-10 pt-24 md:pt-32">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,46,77,0.18),transparent_65%)]" />
+        <div className="relative mx-auto max-w-7xl">
+          <p className="font-display text-2xl text-white md:text-4xl">Let's build something</p>
+          <div className="mt-2 md:mt-4">
+            <FillWord word="Unbreakable." />
+          </div>
+          <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center">
             <a
               href={DISCORD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-black px-8 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--red)] px-8 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5"
             >
               <DiscordIcon /> Message me on Discord
             </a>
-            <span className="text-sm font-medium text-black/70">Scripting · Live ops · Anti-cheat · Full game dev</span>
+            <a
+              href={ROBLOX_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-white/15 px-8 py-4 font-semibold text-white transition-colors hover:border-white/40"
+            >
+              Roblox profile ↗
+            </a>
           </div>
-          <div className="mt-24 flex flex-col justify-between gap-2 border-t border-black/20 pt-6 text-sm font-medium text-black/70 sm:flex-row">
+          <div className="mt-24 flex flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
             <span>© {new Date().getFullYear()} Notorious</span>
-            <span>notorious.wiki</span>
+            <span>Scripting · Live ops · Anti-cheat · Full game dev</span>
           </div>
         </div>
-      </section>
+      </footer>
     </div>
   );
 };
