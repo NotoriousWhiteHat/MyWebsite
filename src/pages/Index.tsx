@@ -12,6 +12,9 @@ import HeroWall from "@/components/site/HeroWall";
 import ScrollType from "@/components/site/ScrollType";
 import StackedGames from "@/components/site/StackedGames";
 import FillWord from "@/components/site/FillWord";
+import ServiceRows from "@/components/site/ServiceRows";
+import SpotlightGrid, { Spot } from "@/components/site/SpotlightGrid";
+import ScrollWords from "@/components/site/ScrollWords";
 import Lenis from "lenis";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
@@ -151,53 +154,14 @@ const Heading = ({ kicker, title, sub }: { kicker: string; title: string; sub?: 
 );
 
 /* ---------- Services ---------- */
-const threats = [
-  { threat: "Kill-all & gun mods", where: "Virus Border RP, Half Life: City 8" },
-  { threat: "Silent aim", where: "Virus Border RP" },
-  { threat: "Fly & speed hacks", where: "Slap Duels" },
-  { threat: "Autofarms & job bots", where: "Slap Duels, Half Life: City 8" },
-];
 
 const Services = () => (
   <section id="services" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-10 pt-20">
     <div className="mx-auto w-full max-w-7xl">
       <Heading kicker="What I do" title="Three jobs. One guy who knows the game from both sides." />
-      <div className="grid gap-5 lg:grid-cols-3">
-        <Reveal className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-6 md:p-7">
-          <span className="font-display text-sm text-zinc-500">01</span>
-          <h3 className="font-display mt-4 text-3xl text-white">Game dev</h3>
-          <p className="mt-4 text-zinc-400">
-            Full systems, gameplay and UI. Lead dev on <span className="text-white">Survive Lava For Anime Fruits</span>,{" "}
-            <span className="text-white">Climb Staircase For Brainrots</span> and{" "}
-            <span className="text-white">The Mexican Border RP</span>. Coded{" "}
-            <span className="text-white">Escape Maze For Brainrots</span> end to end.
-          </p>
-        </Reveal>
-        <Reveal delay={80} className="flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-6 md:p-7">
-          <span className="font-display text-sm text-zinc-500">02</span>
-          <h3 className="font-display mt-4 text-3xl text-white">Live ops</h3>
-          <p className="mt-4 text-zinc-400">
-            Keeping hits growing after launch with regular updates and monetization. Live ops on{" "}
-            <span className="text-white">Steal with Spider Arms</span>, <span className="text-white">Lucky Islands</span>,{" "}
-            <span className="text-white">Throw Key for Cars</span> and more.
-          </p>
-        </Reveal>
-        <Reveal delay={160} className="flex flex-col rounded-2xl border border-[var(--red)]/30 bg-gradient-to-b from-[var(--red)]/[0.07] to-[var(--ink-2)] p-6 md:p-7">
-          <span className="font-display text-sm text-[var(--red)]">03</span>
-          <h3 className="font-display mt-4 text-3xl text-white">Anti-cheat</h3>
-          <p className="mt-4 text-zinc-400">I started out finding exploits, so I know where to look. Whitehat work on games like Dungeon Quest and The Lost Front.</p>
-          <ul className="mt-4 divide-y divide-[var(--line)] border-t border-[var(--line)] text-sm">
-            {threats.map((t) => (
-              <li key={t.threat} className="flex items-start justify-between gap-4 py-2">
-                <span className="font-semibold text-white">{t.threat}</span>
-                <span className="text-right text-zinc-500">
-                  <span className="text-[var(--red)]">patched</span> · {t.where}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      </div>
+      <Reveal>
+        <ServiceRows />
+      </Reveal>
     </div>
   </section>
 );
@@ -368,8 +332,7 @@ const Index = () => {
                 Joined three days after launch. Helped grow it to 174K players online.
               </h2>
               <p className="mt-4 text-zinc-400">
-                Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26, when it was already
-                climbing.
+                Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26.
               </p>
             </Reveal>
             <Reveal delay={80} className="mt-8 grid grid-cols-2 gap-3">
@@ -420,13 +383,19 @@ const Index = () => {
               <LiveDot /> Sorted by players now
             </span>
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <SpotlightGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {(showAll ? rest : rest.slice(0, 8)).map((p, i) => (
-              <div key={p.universeId} className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}>
-                <GameCard {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
-              </div>
+              <Reveal
+                key={p.universeId}
+                delay={(i % 8) * 70}
+                className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}
+              >
+                <Spot>
+                  <GameCard {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+                </Spot>
+              </Reveal>
             ))}
-          </div>
+          </SpotlightGrid>
           {rest.length > 8 && (
             <div className="mt-8 flex justify-center">
               <button
@@ -480,21 +449,14 @@ const Index = () => {
             </div>
           </Reveal>
 
-          <Reveal delay={100} className="space-y-6 text-lg leading-relaxed text-zinc-400">
-            <p>
-              I've been scripting since I was 11, almost <span className="text-white">6 years</span> now. I started out writing Lua scripts
-              for executors because I was obsessed with finding vulnerabilities. Around 2 years ago I figured out I could make money from
-              that and started doing <span className="text-white">whitehat work</span>.
-            </p>
-            <p>
-              Now I work with some of the <span className="text-white">biggest games on Roblox</span>, doing a lot more than finding
-              vulnerabilities. I've scripted in games with <span className="text-white">hundreds of millions of visits</span>.
-            </p>
-            <p>
-              Since turning 16 I've been doing <span className="text-white">full game dev work</span>: real systems, gameplay, UI, the
-              whole thing. If you need someone who knows the game from both sides, that's me.
-            </p>
-          </Reveal>
+          <ScrollWords
+            className="space-y-6 text-xl leading-relaxed md:text-2xl"
+            paragraphs={[
+              "I've been scripting since I was 11, almost *6 *years now. I started out writing Lua scripts for executors because I was obsessed with finding vulnerabilities. Around 2 years ago I figured out I could make money from that and started doing *whitehat *work.",
+              "Now I work with some of the *biggest *games *on *Roblox, doing a lot more than finding vulnerabilities. I've scripted in games with *hundreds *of *millions *of *visits.",
+              "Since turning 16 I've been doing *full *game *dev *work: real systems, gameplay, UI, the whole thing. If you need someone who knows the game from both sides, that's me.",
+            ]}
+          />
         </div>
       </section>
 

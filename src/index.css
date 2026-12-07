@@ -213,3 +213,8 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
+
+/* About: words light up as you scroll */
+.scroll-word { color: rgba(243, 239, 233, 0.18); transition: color 0.35s ease; }
+.scroll-word.is-lit { color: #f3efe9; }
+.scroll-word-hi.is-lit { color: var(--red); }
