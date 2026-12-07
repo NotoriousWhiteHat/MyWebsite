@@ -62,15 +62,20 @@ const WorkedWith = () => {
       </div>
       <div className="marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
         <ul className="marquee-track flex items-center">
-          {[...row, ...row].map((name, i) => (
+          {[...row, ...row].map((item, i) => (
             <li key={i} className="flex items-center">
-              <span
-                className={`font-display whitespace-nowrap px-8 text-5xl uppercase md:text-7xl ${
-                  i % 2 === 0 ? "text-[var(--bone)]" : "text-outline"
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={i < workedWith.length ? 0 : -1}
+                aria-hidden={i < workedWith.length ? undefined : true}
+                className={`font-display whitespace-nowrap px-8 text-5xl uppercase transition-colors duration-200 md:text-7xl ${
+                  i % 2 === 0 ? "text-[var(--bone)] hover:text-[var(--red)]" : "text-outline hover:[-webkit-text-stroke-color:var(--red)]"
                 }`}
               >
-                {name}
-              </span>
+                {item.name}
+              </a>
               <span className="text-2xl text-[var(--red)]" aria-hidden>
                 ✦
               </span>
