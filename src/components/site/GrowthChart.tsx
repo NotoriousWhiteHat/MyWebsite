@@ -1,5 +1,4 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatCompact } from "@/hooks/useRobloxStats";
 
 type Point = { day: string; dau: number };
 
@@ -42,7 +41,7 @@ const GrowthChart = ({ data }: { data: Point[] }) => (
           minTickGap={24}
         />
         <YAxis
-          tickFormatter={(v: number) => formatCompact(v)}
+          tickFormatter={(v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}K` : `${v}`)}
           tick={{ fill: "#71717a", fontSize: 12 }}
           axisLine={false}
           tickLine={false}
