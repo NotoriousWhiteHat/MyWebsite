@@ -1,12 +1,14 @@
-import { useMemo } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { useRobloxStats, formatCompact, formatNumber } from "@/hooks/useRobloxStats";
 import { projects, workedWith } from "@/data/projects";
-import heroVideo from "@/assets/Backdrop.mp4";
 import robloxLogo from "@/assets/roblox-logo.png";
 import Odometer from "@/components/site/Odometer";
 import GameCard from "@/components/site/GameCard";
 import Reveal from "@/components/site/Reveal";
 import LiveDot from "@/components/site/LiveDot";
+import { spiderArmsDaily, spiderArmsSummary } from "@/data/growth";
+
+const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
 
 const DISCORD_URL = "https://discord.com/users/959238547133595648";
 const ROBLOX_URL = "https://www.roblox.com/users/37294166/profile";
@@ -220,9 +222,14 @@ const Index = () => {
 
       {/* HERO */}
       <header className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-16 pt-32">
-        <video autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover opacity-[0.18] grayscale">
-          <source src={heroVideo} type="video/mp4" />
-        </video>
+        {/* Static wall of game thumbnails */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute left-1/2 top-1/2 grid w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] grid-cols-4 gap-4 opacity-[0.22] grayscale md:w-[130%] md:grid-cols-6">
+            {[...projects, ...projects].slice(0, 36).map((p, i) => (
+              <img key={i} src={p.image} alt="" loading="eager" className="aspect-video w-full rounded-xl object-cover" />
+            ))}
+          </div>
+        </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
         <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
 
@@ -280,6 +287,41 @@ const Index = () => {
               <p className="mt-1 text-sm text-zinc-500">{p.s}</p>
             </Reveal>
           ))}
+        </div>
+      </section>
+
+      {/* GROWTH */}
+      <section className="bg-[var(--ink)] px-6 pb-28 md:pb-36">
+        <div className="mx-auto max-w-7xl">
+          <Heading
+            kicker="Growth · Steal with Spider Arms"
+            title="12K to 1.4M daily players in 12 days."
+            sub="Daily active users from the game's Roblox analytics. I work on it as live ops."
+          />
+          <Reveal className="grid gap-5 lg:grid-cols-[1fr_300px]">
+            <div className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-8">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-2 md:px-0">
+                <span className="font-semibold text-white">Daily players</span>
+                <span className="text-xs text-zinc-500">{spiderArmsSummary.period} · UTC</span>
+              </div>
+              <Suspense fallback={<div className="h-[280px] md:h-[360px]" />}>
+                <GrowthChart data={spiderArmsDaily} />
+              </Suspense>
+            </div>
+            <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
+              {[
+                { v: "116×", l: "Daily players, first day to day 12" },
+                { v: "1.41M", l: "Daily players on Dec 4" },
+                { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
+                { v: `${Math.round(spiderArmsSummary.playtimeMin)} min`, l: "Playtime per player per day" },
+              ].map((x) => (
+                <div key={x.l} className="flex flex-col justify-center rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-5">
+                  <div className="font-display text-3xl text-white">{x.v}</div>
+                  <div className="mt-1 text-sm text-zinc-500">{x.l}</div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 
