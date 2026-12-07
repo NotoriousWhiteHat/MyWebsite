@@ -1,631 +1,532 @@
-import { useState, useRef } from "react";
-import ScrollingBackground from "@/components/ScrollingBackground";
-import ProjectCard from "@/components/ProjectCard";
-import StatsSection from "@/components/StatsSection";
-import Navbar from "@/components/Navbar";
-import { useRobloxStats, formatCompact } from "@/hooks/useRobloxStats";
-import heroVideo from "@/assets/Backdrop.mp4";
-import portrait from "@/assets/Portrait.png";
-import discordLogo from "@/assets/discord-logo.png";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useRobloxStats, formatCompact, formatNumber } from "@/hooks/useRobloxStats";
+import { projects, workedWith } from "@/data/projects";
 import robloxLogo from "@/assets/roblox-logo.png";
+import GameCard from "@/components/site/GameCard";
+import Reveal from "@/components/site/Reveal";
+import LiveDot from "@/components/site/LiveDot";
+import CountUp from "@/components/site/CountUp";
+import HeroWall from "@/components/site/HeroWall";
+import DecodeText from "@/components/site/DecodeText";
+import Odometer from "@/components/site/Odometer";
+import ScrollType from "@/components/site/ScrollType";
+import StackedGames from "@/components/site/StackedGames";
+import FillWord from "@/components/site/FillWord";
+import ServiceRows, { SERVICE_IMAGES } from "@/components/site/ServiceRows";
+import AmbientArt from "@/components/site/AmbientArt";
+import SpotlightGrid, { Spot } from "@/components/site/SpotlightGrid";
+import ScrollWords from "@/components/site/ScrollWords";
+import Lenis from "lenis";
+import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
-const Index = () => {
-  const { stats } = useRobloxStats();
-  const liveGames = stats?.games ?? {};
-  const livePeaks = stats?.peaks ?? {};
+const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
 
-  // Effective peak = the greater of the hardcoded baseline and the
-  // self-updating record logged by the server.
-  const effectivePeak = (universeId: string, baseline: number) =>
-    Math.max(baseline, livePeaks[universeId] ?? 0);
+const art = (title: string) => projects.find((p) => p.title.trim().startsWith(title))?.image ?? "";
 
-  const projects = [
-    {
-      title: "TNT Sandbox",
-      image: "https://i.imgur.com/hY6DXgY.png",
-      universeId: "10278375047",
-      visits: "2.3B",
-      peakCcu: 7400,
-      role: "Worked as main scripter",
-      gameLink: "https://www.roblox.com/games/117430576240550/TNT-Sandbox",
-      groupLink: "https://www.roblox.com/communities/275883088/Toes-on-Fire-Games"
-    },
-    {
-      title: " +1 Tongue Swing👅",
-      image: "https://files.catbox.moe/mu4uhr.png",
-      universeId: "10769548457",
-      visits: "2.3B",
-      peakCcu: 2500,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/126818665690549/1-Tongue-Swing",
-      groupLink: "https://www.roblox.com/communities/260417653/Spinning-Top-Games"
-    },
-    {
-      title: "PlaneNG",
-      image: "https://files.catbox.moe/uqqswh.png",
-      universeId: "10778253508",
-      visits: "2.3B",
-      peakCcu: 4400,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/137950688280108/PlaneNG",
-      groupLink: "https://www.roblox.com/communities/599717344/pull-up-terrain-terrain"
-    },
-    {
-      title: "Lucky Islands",
-      image: "https://i.imgur.com/s478CUs.png",
-      universeId: "6147671296",
-      visits: "2.3B",
-      peakCcu: 22000,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/18134283205/Lucky-Islands",
-      groupLink: "https://www.roblox.com/communities/34486264/We-Love-Game-s"
-    },
-    {
-      title: "Throw Key for Cars",
-      image: "https://i.imgur.com/k6P8vUt.png",
-      universeId: "10773711031",
-      visits: "2.3B",
-      peakCcu: 17000,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/115599018087832/Throw-Key-for-Cars",
-      groupLink: "https://www.roblox.com/communities/362399052/VEGA-TRUTH"
-    },
-    {
-      title: "Dino Playground",
-      image: "https://i.imgur.com/vDAS9PZ.png",
-      universeId: "10775916991",
-      visits: "2.3B",
-      peakCcu: 1100,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/105224082851276/Dino-Playground",
-      groupLink: "https://www.roblox.com/communities/948396541/Dino-Playground"
-    },
-    {
-      title: "Steal with Spider Arms🕷️",
-      image: "https://i.imgur.com/nZEB9uv.png",
-      universeId: "10776408857",
-      visits: "2.3B",
-      peakCcu: 180000,
-      role: "Live Ops",
-      gameLink: "https://www.roblox.com/games/120413462077800/Steal-with-Spider-Arms",
-      groupLink: "https://www.roblox.com/communities/223039393/Myth-Records"
-    },
-    {
-      title: "Dungeon Quest",
-      image: "https://i.imgur.com/CJPIgJZ.png",
-      universeId: "848145103",
-      visits: "2.3B",
-      peakCcu: 60000,
-      role: "Whitehat work - anti-exploit",
-      gameLink: "https://www.roblox.com/games/2414851778/Dungeon-Quest-RPG-Adventure",
-      groupLink: "https://www.roblox.com/communities/4788489/Dungeon-Quest-by-Voldex#!/about"
-    },
-    {
-      title: "Shoot A Brainrot",
-      image: "https://i.imgur.com/AUfyBxw.png",
-      universeId: "8220738785",
-      visits: "69.0M",
-      peakCcu: 74700,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/78949013360566/Shoot-a-Brainrot",
-      groupLink: "https://www.roblox.com/communities/503910868/Chefs-Special-Games#!/about"
-    },
-    {
-      title: "Blind Shot",
-      image: "https://i.imgur.com/ZdijnLu.png",
-      universeId: "9277195104",
-      visits: "115.0M",
-      peakCcu: 52800,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/118614517739521/Blind-Shot",
-      groupLink: "https://www.roblox.com/communities/699920026/Blind-Shot-Group#!/about"
-    },
-    {
-      title: "Don't Get Crushed By 67",
-      image: "https://i.imgur.com/hqx6BnZ.png",
-      universeId: "8620685718",
-      visits: "127.7M",
-      peakCcu: 47900,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/124082555806669/Dont-Get-Crushed-By-67",
-      groupLink: "https://www.roblox.com/communities/934390337/Dig-A-Tunnel-Studios#!/about"
-    },
-    {
-      title: "Escape Maze For Brainrots",
-      image: "https://i.imgur.com/noqG3c1.png",
-      universeId: "9684648839",
-      visits: "10.9M",
-      peakCcu: 31600,
-      role: "Former Scripter - I coded the entire game",
-      gameLink: "https://www.roblox.com/games/136255418982514/Escape-Maze-For-Brainrots",
-      groupLink: "https://www.roblox.com/communities/1027641927/67-Cheese#!/about"
-    },
-    {
-      title: "The Lost Front",
-      image: "https://i.imgur.com/ZeAKHA8.png",
-      universeId: "7935634976",
-      visits: "29.5M",
-      peakCcu: 22600,
-      role: "Worked on anti-cheat helping patch multiple exploits.",
-      gameLink: "https://www.roblox.com/games/102871156420149/The-Lost-Front",
-      groupLink: "https://www.roblox.com/communities/9255939/Type-Productions#!/about"
-    },
-    {
-      title: "Slap Duels",
-      image: "https://i.imgur.com/wVOBLOh.png",
-      universeId: "8080863905",
-      visits: "11.9M",
-      peakCcu: 13600,
-      role: "Anticheat - patching autofarms, fly hack, speedhack",
-      gameLink: "https://www.roblox.com/games/139766023909499/Slap-DUELS",
-      groupLink: "https://www.roblox.com/communities/1053386149/Bye-Bye-Games#!/about"
-    },
-    {
-      title: "Survive Lava For Anime Fruits",
-      image: "https://i.imgur.com/BN2EXg4.png",
-      universeId: "9722798126",
-      visits: "9.9M",
-      peakCcu: 11600,
-      role: "Lead developer/Manager",
-      gameLink: "https://www.roblox.com/games/102904142607789/Survive-LAVA-for-Anime-Fruits",
-      groupLink: "https://www.roblox.com/communities/640554863/MaxLevel-Games#!/about"
-    },
-    {
-      title: "Climb Staircase For Brainrots",
-      image: "https://i.imgur.com/CmaM9hz.png",
-      universeId: "9619579678",
-      visits: "9.7M",
-      peakCcu: 9400,
-      role: "Lead developer/Manager",
-      gameLink: "https://www.roblox.com/games/118175543018675/Climb-Staircase-For-Brainrots",
-      groupLink: "https://www.roblox.com/communities/528995834/Pocket-Change#!/about"
-    },
-    {
-      title: "Arcane Conquest",
-      image: "https://i.imgur.com/jUKGCfs.png",
-      universeId: "7093527744",
-      visits: "8.10M",
-      peakCcu: 8000,
-      role: "Worked as a scripter doing mainly anti-cheat",
-      gameLink: "https://www.roblox.com/games/125503319883299/ABYSS-COSMETICS-Arcane-Conquest",
-      groupLink: "https://www.roblox.com/communities/14436378/Arcane-Conquest#!/about"
-    },
-    {
-      title: "The Mexican Border | RP",
-      image: "https://i.imgur.com/0xZkI8x.png",
-      universeId: "7645013075",
-      visits: "13.0M",
-      peakCcu: 7400,
-      role: "Lead developer - scripting, building, UI",
-      gameLink: "https://www.roblox.com/games/87615892291241/BANK-The-Mexican-Border-RP",
-      groupLink: "https://www.roblox.com/communities/35952306/The-Mexican-Border-RP#!/about"
-    },
-    {
-      title: "Build a Mini Golf",
-      image: "https://i.imgur.com/7kurgnM.png",
-      universeId: "9046316249",
-      visits: "2.1M",
-      peakCcu: 5600,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/113508814820816/Build-a-Mini-Golf",
-      groupLink: "https://www.roblox.com/communities/5142143/A-S-c#!/about"
-    },
-    {
-      title: "Climb And ZIP",
-      image: "https://i.imgur.com/8dlxLXt.png",
-      universeId: "8606799872",
-      visits: "12.5M",
-      peakCcu: 4700,
-      role: "Worked as a scripter doing regular updates",
-      gameLink: "https://www.roblox.com/games/79605710125811/Climb-And-Zip",
-      groupLink: "https://www.roblox.com/communities/675364330/Muscle-Rabbit-Studio#!/about"
-    },
-    {
-      title: "Super Soldiers",
-      image: "https://i.imgur.com/kxGb3xT.jpeg",
-      universeId: "7920020824",
-      visits: "6.6M",
-      peakCcu: 4100,
-      role: "Worked on anti-cheat helped patch multiple exploits.",
-      gameLink: "https://www.roblox.com/games/119441025136387/Super-Soldiers",
-      groupLink: "https://www.roblox.com/communities/32461765/Casix-Interactive#!/about"
-    },
-    {
-      title: "Dungeon Quest Reborn",
-      image: "https://i.imgur.com/ez5Gn89.png",
-      universeId: "9931749389",
-      visits: "12M",
-      peakCcu: 60000,
-      role: "Former Developer",
-      gameLink: "https://www.roblox.com/games/77649408247578/Dungeon-Quest-Reborn",
-      groupLink: "https://www.roblox.com/communities/496909722/Delta-Quarters-OG#!/about"
-    },
-    {
-      title: "+1 Speed Dragon Escape",
-      image: "https://i.imgur.com/3KIHrkt.png",
-      universeId: "9762224678",
-      visits: "3.3M",
-      peakCcu: 3300,
-      role: "WWorked as a scripter doing monetization updates",
-      gameLink: "https://www.roblox.com/games/118333806535904/1-Speed-Dragon-Escape",
-      groupLink: "https://www.roblox.com/communities/34374281/1-Every-Second-Games-Glorious-Games#!/aboutt"
-    },
-    {
-      title: "Lone Survival",
-      image: "https://i.imgur.com/dUOSZDm.png",
-      universeId: "4712109542",
-      visits: "28.4M",
-      peakCcu: 3000,
-      role: "Worked on anti-cheat helped patch multiple exploits.",
-      gameLink: "https://www.roblox.com/games/13559584718/Lone-Survival",
-      groupLink: "https://www.roblox.com/communities/32062143/High-Table-Studio"
-    },
-    {
-      title: "Virus Border Roleplay",
-      image: "https://i.imgur.com/t3pyxcm.png",
-      universeId: "1668757602",
-      visits: "36.6M",
-      peakCcu: 2400,
-      role: "Whitehat/exploit fixes - kill all, gunmods, silent aim etc",
-      gameLink: "https://www.roblox.com/games/4888877755/Virus-Border-Roleplay",
-      groupLink: "https://www.roblox.com/communities/5855434/CBRN#!/about"
-    },
-    {
-      title: "The Robine",
-      image: "https://i.imgur.com/zEbgoMY.png",
-      universeId: "197306872",
-      visits: "18.4M",
-      peakCcu: 800,
-      role: "Lead dev for city systems, lead scripter, manager, whitehat/exploit fixes",
-      gameLink: "https://www.roblox.com/games/509062192/JEWELRY-HEIST-Project-Realism",
-      groupLink: "https://www.roblox.com/communities/2808906/The-Robine#!/about"
-    },
-    {
-      title: "Half Life: City 8",
-      image: "https://i.imgur.com/nO7Ubx1.jpeg",
-      universeId: "3365197759",
-      visits: "13.0M",
-      peakCcu: 800,
-      role: "Whitehat - kill all, auto complete job, gun mods",
-      gameLink: "https://www.roblox.com/games/8906378074/BACK-Half-Life-City-8",
-      groupLink: "https://www.roblox.com/communities/13426157/Half-Life-World"
-    },
-  ];
+const DISCORD_URL = "https://discord.com/users/959238547133595648";
+const ROBLOX_URL = "https://www.roblox.com/users/37294166/profile";
 
-  // Sort by live active players (falls back to peak CCU before live data loads)
-  const sortedProjects = [...projects].sort((a, b) => {
-    const aScore = liveGames[a.universeId]?.playing ?? effectivePeak(a.universeId, a.peakCcu);
-    const bScore = liveGames[b.universeId]?.playing ?? effectivePeak(b.universeId, b.peakCcu);
-    return bScore - aScore;
-  });
+const DiscordIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
+    <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .08.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/>
+  </svg>
+);
 
-  // Glow Card component with mouse-following gradient effect
-  const GlowCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [isHovered, setIsHovered] = useState(false);
-    const cardRef = useRef<HTMLDivElement>(null);
+let lenis: Lenis | null = null;
+const scrollTo = (id: string) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (lenis) lenis.scrollTo(el);
+  else el.scrollIntoView({ behavior: "smooth" });
+};
+const scrollTop = () => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: "smooth" }));
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!cardRef.current) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      setMousePosition({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
+/* ---------- Nav ---------- */
+const NAV = [
+  ["work", "Work"],
+  ["services", "Services"],
+  ["about", "About"],
+] as const;
+
+const Nav = () => {
+  const [active, setActive] = useState<string>("");
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? window.scrollY / max : 0);
     };
-
-    return (
-      <div 
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className={`relative bg-zinc-900/60 border border-zinc-700/50 rounded-2xl overflow-hidden ${className}`}
-      >
-        {isHovered && (
-          <div
-            className="absolute pointer-events-none z-0 transition-opacity duration-300"
-            style={{
-              background: 'radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), rgba(59, 130, 246, 0.08), transparent 40%)',
-              inset: 0,
-              '--mouse-x': `${mousePosition.x}px`,
-              '--mouse-y': `${mousePosition.y}px`,
-            } as React.CSSProperties}
-          />
-        )}
-        <div className="relative z-10">{children}</div>
-      </div>
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
     );
-  };
-
-  // Stats Card component
-  const StatCard = ({ value, label }: { value: string; label: string }) => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [isHovered, setIsHovered] = useState(false);
-    const cardRef = useRef<HTMLDivElement>(null);
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-      if (!cardRef.current) return;
-      const rect = cardRef.current.getBoundingClientRect();
-      setMousePosition({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
+    NAV.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      io.disconnect();
     };
-
-    return (
-      <div 
-        ref={cardRef}
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="relative bg-zinc-900/60 border border-zinc-700/50 rounded-2xl overflow-hidden p-6 md:p-8"
-      >
-        {isHovered && (
-          <div
-            className="absolute pointer-events-none z-0 transition-opacity duration-300"
-            style={{
-              background: 'radial-gradient(200px circle at var(--mouse-x) var(--mouse-y), rgba(59, 130, 246, 0.08), transparent 40%)',
-              inset: 0,
-              '--mouse-x': `${mousePosition.x}px`,
-              '--mouse-y': `${mousePosition.y}px`,
-            } as React.CSSProperties}
-          />
-        )}
-        <div className="relative z-10">
-          <p className="text-4xl md:text-5xl font-black text-white mb-2">{value}</p>
-          <p className="text-zinc-400 text-sm md:text-base">{label}</p>
-        </div>
-      </div>
-    );
-  };
-
-  const ContactButton = ({ href, icon, label }: { href: string; icon: string; label: string }) => {
-    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-    const [isHovered, setIsHovered] = useState(false);
-    const buttonRef = useRef<HTMLAnchorElement>(null);
-
-    const handleMouseMove = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (!buttonRef.current) return;
-      const rect = buttonRef.current.getBoundingClientRect();
-      setMousePosition({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      });
-    };
-
-    return (
-      <a
-        ref={buttonRef}
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="relative bg-zinc-800/80 border border-zinc-600/50 rounded-full overflow-hidden px-8 py-4 flex items-center justify-center gap-3 transition-all duration-200 hover:border-zinc-500"
-      >
-        {isHovered && (
-          <div
-            className="absolute pointer-events-none z-0 transition-opacity duration-300"
-            style={{
-              background: 'radial-gradient(150px circle at var(--mouse-x) var(--mouse-y), rgba(59, 130, 246, 0.15), transparent 40%)',
-              inset: 0,
-              '--mouse-x': `${mousePosition.x}px`,
-              '--mouse-y': `${mousePosition.y}px`,
-            } as React.CSSProperties}
-          />
-        )}
-        <img src={icon} alt={label} className="w-6 h-6 relative z-10" />
-        <span className="text-white font-medium text-base relative z-10">{label}</span>
-      </a>
-    );
-  };
-
-  // Wide, short Roblox profile card (built, not a screenshot)
-  const RobloxProfileCard = () => {
-    const profile = stats?.profile;
-    // Use `||` (not `??`) so a 0 from a rate-limited/failed refresh, or an
-    // empty avatar URL, falls back to a known-good value instead of showing 0.
-    const followers = profile?.followers || 12124;
-    const friends = profile?.friends || 136;
-    const following = profile?.following || 2;
-    const avatarUrl =
-      profile?.avatarUrl ||
-      "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-21B65258ED72E97A85B9871F0D4643CE-Png/420/420/AvatarHeadshot/Png/noFilter";
-
-    const Stat = ({ value, label }: { value: string; label: string }) => (
-      <div className="text-center">
-        <div className="text-lg md:text-xl font-black text-white tabular-nums leading-none">{value}</div>
-        <div className="mt-1 text-[10px] md:text-xs uppercase tracking-wider text-zinc-500">{label}</div>
-      </div>
-    );
-
-    return (
-      <a
-        href="https://www.roblox.com/users/37294166/profile"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group relative flex flex-col sm:flex-row items-center gap-5 sm:gap-8 overflow-hidden rounded-2xl border border-zinc-700/50 bg-gradient-to-r from-zinc-900/80 to-zinc-900/40 p-5 md:px-8 md:py-6 transition-all duration-300 hover:border-[#4a9eff]/40 hover:shadow-[0_8px_30px_rgba(0,0,0,0.5)]"
-      >
-        {/* Blue glow accent */}
-        <div className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#4a9eff] opacity-[0.07] blur-3xl" />
-
-        {/* Avatar */}
-        <div className="relative shrink-0">
-          <div className="h-20 w-20 md:h-24 md:w-24 overflow-hidden rounded-full border-2 border-[#4a9eff]/40 bg-zinc-800">
-            <img
-              src={avatarUrl}
-              alt="Roblox avatar"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-          </div>
-          <span className="absolute bottom-0 right-0 flex h-6 w-6 items-center justify-center rounded-full border-2 border-zinc-900 bg-green-500">
-            <span className="h-2 w-2 rounded-full bg-white" />
-          </span>
-        </div>
-
-        {/* Name + username + bio */}
-        <div className="min-w-0 flex-1 text-center sm:text-left">
-          <div className="flex items-center justify-center gap-2 sm:justify-start">
-            <span className="text-xl md:text-2xl font-black text-white">notorious</span>
-            {/* Verified badge */}
-            <svg viewBox="0 0 24 24" className="h-5 w-5 md:h-6 md:w-6 shrink-0" aria-label="Verified">
-              <path
-                fill="#0d76ea"
-                d="M12 1l2.4 1.8 3-.2 1 2.8 2.6 1.5-.7 2.9 1.5 2.6-2.1 2.1.3 3-2.8 1-1.3 2.7-3-.5-2.6 1.5-2-2.2-3 .5-1.3-2.7-2.8-1 .3-3-2.1-2.1L4 8.2 3.3 5.3l2.6-1.5 1-2.8 3 .2z"
-              />
-              <path fill="#fff" d="M10.6 15.2l-2.9-2.9 1.3-1.3 1.6 1.6 4-4 1.3 1.3z" />
-            </svg>
-          </div>
-          <div className="mt-0.5 text-sm text-zinc-400">@FGIBxBaconBit</div>
-          <div className="mt-1 text-sm text-zinc-300 italic">on the way to the top</div>
-        </div>
-
-        {/* Counts */}
-        <div className="flex shrink-0 items-center gap-6 md:gap-8 border-t border-zinc-700/50 pt-4 sm:border-t-0 sm:pt-0 sm:pl-8 sm:border-l">
-          <Stat value={formatCompact(friends)} label="Friends" />
-          <Stat value={formatCompact(followers)} label="Followers" />
-          <Stat value={formatCompact(following)} label="Following" />
-        </div>
-
-        {/* Hint chevron */}
-        <div className="hidden md:flex shrink-0 items-center text-zinc-600 transition-colors group-hover:text-[#4a9eff]">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-            <path d="M9 18l6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </a>
-    );
-  };
+  }, []);
 
   return (
-    <div className="relative min-h-screen bg-black overflow-hidden animate-fade-in">
-      <Navbar />
-      
-      {/* Hero Section with Video Background */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 overflow-hidden">
-        <video
-          autoPlay
-          muted
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-        >
-          <source src={heroVideo} type="video/mp4" />
-        </video>
+    <>
+      <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
+        <div className="h-full origin-left bg-[var(--red)]" style={{ transform: `scaleX(${progress})` }} />
+      </div>
+      <nav className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+        <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-black/60 p-1.5 pl-5 backdrop-blur-md">
+          <button onClick={scrollTop} className="font-display mr-3 text-sm text-white" aria-label="Back to top">
+            N<span className="text-[var(--red)]">.</span>
+          </button>
+          {NAV.map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => scrollTo(id)}
+              className={`hidden rounded-full px-3 py-1.5 text-sm font-medium transition-colors md:block ${
+                active === id ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 rounded-full bg-[var(--bone)] px-4 py-1.5 text-sm font-semibold text-black transition-colors hover:bg-white"
+          >
+            Hire me
+          </a>
+        </div>
+      </nav>
+    </>
+  );
+};
 
-        <div className="relative z-10 text-center max-w-4xl -mt-10 sm:-mt-20 px-2">
-          <h1 className="text-5xl sm:text-7xl md:text-9xl font-black text-foreground mb-4 tracking-tight">
-            NOTORIOUS
-          </h1>
-          <p className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-6">
-            <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">Scripting</span> Things Right.
+/* ---------- Worked with marquee ---------- */
+const WorkedWith = () => {
+  const row = [...workedWith, ...workedWith, ...workedWith];
+  return (
+    <div aria-label="Worked with" className="relative border-y border-[var(--line)] bg-[var(--ink)] py-8">
+      <div className="mx-auto mb-5 flex max-w-7xl 2xl:max-w-[1500px] items-center gap-3 px-6 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+        <span className="h-px w-8 bg-[var(--red)]" />
+        Worked with
+      </div>
+      <div className="marquee relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <ul className="marquee-track flex items-center">
+          {[...row, ...row].map((item, i) => (
+            <li key={i} className="flex items-center">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={i < workedWith.length ? 0 : -1}
+                aria-hidden={i < workedWith.length ? undefined : true}
+                className={`font-display whitespace-nowrap px-8 text-5xl uppercase transition-colors duration-200 md:text-7xl ${
+                  i % 2 === 0 ? "text-[var(--bone)] hover:text-[var(--red)]" : "text-outline hover:[-webkit-text-stroke-color:var(--red)]"
+                }`}
+              >
+                {item.name}
+              </a>
+              <span className="text-2xl text-[var(--red)]" aria-hidden>
+                ✦
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+/* ---------- Section heading ---------- */
+const Heading = ({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) => (
+  <Reveal className="mb-8 md:mb-10">
+    <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+      <span className="h-px w-8 bg-[var(--red)]" />
+      {kicker}
+    </div>
+    <h2 className="font-display max-w-4xl text-4xl leading-[1.05] text-white md:text-5xl">{title}</h2>
+    {sub && <p className="mt-4 max-w-xl text-base text-zinc-400 md:text-lg">{sub}</p>}
+  </Reveal>
+);
+
+/* ---------- Services ---------- */
+
+const Services = () => {
+  const [art, setArt] = useState<string | null>(null);
+  return (
+  <section id="services" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-10 pt-20">
+    <AmbientArt images={SERVICE_IMAGES} active={art ?? SERVICE_IMAGES[0]} strength={art ? 0.38 : 0.22} position="35% 60%" />
+    <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1500px]">
+      <Heading kicker="What I do" title="Three jobs. One guy who knows the game from both sides." />
+      <Reveal>
+        <ServiceRows onArt={setArt} />
+      </Reveal>
+    </div>
+  </section>
+  );
+};
+
+/* ---------- Roblox profile ---------- */
+const RobloxCard = ({ profile }: { profile?: { followers: number; friends: number; following: number; avatarUrl: string | null } | null }) => {
+  const followers = profile?.followers || 12124;
+  const friends = profile?.friends || 136;
+  const avatarUrl =
+    profile?.avatarUrl ||
+    "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-21B65258ED72E97A85B9871F0D4643CE-Png/420/420/AvatarHeadshot/Png/noFilter";
+  return (
+    <a
+      href={ROBLOX_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-5 rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-5 transition-colors hover:border-white/20"
+    >
+      <img src={avatarUrl} alt="Roblox avatar" className="h-16 w-16 rounded-full border border-[var(--line)] bg-zinc-900 object-cover" />
+      <div className="min-w-0 flex-1">
+        <div className="font-display text-lg text-white">notorious</div>
+        <div className="text-sm text-zinc-500">@FGIBxBaconBit</div>
+      </div>
+      <div className="text-right">
+        <div className="font-display text-xl text-white tabular-nums">{formatCompact(followers)}</div>
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">followers</div>
+      </div>
+      <div className="hidden text-right sm:block">
+        <div className="font-display text-xl text-white tabular-nums">{formatCompact(friends)}</div>
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">friends</div>
+      </div>
+    </a>
+  );
+};
+
+/* ---------- Page ---------- */
+const Index = () => {
+  const { stats, isLoading } = useRobloxStats();
+  const [showAll, setShowAll] = useState(false);
+  const [hoverArt, setHoverArt] = useState<string | null>(null);
+
+  // Smooth, weighted scrolling (off for reduced motion and touch, which scrolls natively).
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    if (!location.hash) lenis.scrollTo(0, { immediate: true });
+    let raf = 0;
+    const loop = (t: number) => {
+      lenis?.raf(t);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      lenis?.destroy();
+      lenis = null;
+    };
+  }, []);
+  const liveGames = stats?.games ?? {};
+  const livePeaks = stats?.peaks ?? {};
+  const peakOf = (id: string, base: number) => Math.max(base, livePeaks[id] ?? 0);
+
+  const { featured, rest } = useMemo(() => {
+    const byPeak = [...projects].sort((a, b) => peakOf(b.universeId, b.peakCcu) - peakOf(a.universeId, a.peakCcu));
+    const featured = byPeak.slice(0, 3);
+    const rest = byPeak
+      .slice(3)
+      .sort(
+        (a, b) =>
+          (liveGames[b.universeId]?.playing ?? -1) - (liveGames[a.universeId]?.playing ?? -1) ||
+          peakOf(b.universeId, b.peakCcu) - peakOf(a.universeId, a.peakCcu)
+      );
+    return { featured, rest };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stats]);
+
+  const playing = !isLoading && stats && stats.currentlyPlaying > 0 ? stats.currentlyPlaying : null;
+  const sessions = stats?.playSessions ? formatNumber(stats.playSessions) : "3.5B+";
+  const peak = stats?.peakCCU ? formatNumber(stats.peakCCU) : "592K+";
+
+  const proof = [
+    { v: sessions, l: "Play sessions", s: "Across every game I've shipped code in." },
+    { v: peak, l: "Combined peak CCU", s: "Players online at once, at each game's best." },
+    { v: `${projects.length}`, l: "Games", s: "From lead dev to live ops to anti-cheat." },
+    { v: "6+", l: "Years scripting", s: "Started at 11 by finding exploits." },
+  ];
+
+  return (
+    <div className="min-h-screen overflow-x-clip bg-[var(--ink)] text-[var(--bone)]">
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[45]" />
+      <Nav />
+
+      {/* HERO */}
+      <header data-snap className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-10 pt-28">
+        <HeroWall />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
+
+        <div className="relative z-10 flex w-full max-w-6xl flex-col items-center text-center">
+          <p className="hero-in mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 sm:text-xs sm:tracking-[0.3em]" style={{ animationDelay: "250ms" }}>
+            Roblox scripter · Live ops · Anti-cheat
           </p>
-          
-          <StatsSection />
+          <h1 className="font-display text-[clamp(2.75rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
+            <span className="whitespace-nowrap">
+              <DecodeText text="NOTORIOUS" delay={350} />
+              <span className="text-[var(--red)]">.</span>
+            </span>
+          </h1>
+          <p className="hero-in mt-6 max-w-3xl text-lg font-medium text-zinc-300 md:text-2xl" style={{ animationDelay: "900ms" }}>
+            I learned how games break. <span className="text-white">Now I make them unbreakable.</span>
+          </p>
+
+          <div style={{ animationDelay: "1000ms" }} className="hero-in mt-[min(3.5rem,5svh)] w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-black/40 px-6 py-[min(2rem,3.5svh)] backdrop-blur-sm md:px-10">
+            <div className="flex items-center justify-center gap-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+              <LiveDot on={playing != null} />
+              Playing my games right now
+            </div>
+            <div className="font-display mt-4 text-[clamp(3rem,min(11vw,13svh),7.5rem)] leading-none text-white">
+              <Odometer value={playing} />
+            </div>
+          </div>
+
+          <div className="hero-in mt-[min(2.5rem,4svh)] flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "1100ms" }}>
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--red)] px-7 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5"
+            >
+              <DiscordIcon />
+              Message me on Discord
+            </a>
+            <button
+              onClick={() => scrollTo("work")}
+              className="inline-flex items-center justify-center rounded-full border border-white/15 px-7 py-3.5 font-semibold text-white transition-colors hover:border-white/40"
+            >
+              See the work ↓
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* WORKED WITH + PROOF */}
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">
+        <AmbientArt
+          strength={0.3}
+          blobs={[
+            { src: art("Steal with Spider"), x: "12%", y: "75%", size: "min(700px,60vw)" },
+            { src: art("Lucky Islands"), x: "88%", y: "70%", size: "min(650px,55vw)" },
+          ]}
+        />
+        <div className="relative">
+          <WorkedWith />
+        </div>
+        <div className="relative mx-auto grid w-full max-w-7xl 2xl:max-w-[1500px] px-6 grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-8">
+          {proof.map((p, i) => (
+            <Reveal key={p.l} delay={i * 80} className="border-t border-[var(--line)] pt-6">
+              <div className="mb-5 h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
+              <div className="font-display text-3xl text-white sm:text-4xl xl:text-5xl"><CountUp value={p.v} /></div>
+              <div className="mt-3 font-semibold text-white">{p.l}</div>
+              <p className="mt-1 text-sm text-zinc-500">{p.s}</p>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* About Me & Projects with Scrolling Background */}
-      <div className="relative bg-zinc-950">
-        <ScrollingBackground />
-        
-        {/* About Me Section - Full page layout like reference */}
-        <section id="about" className="relative z-10 min-h-screen flex items-center py-24 px-4 sm:px-6">
-          <div className="max-w-7xl mx-auto w-full">
-            {/* Header */}
-            <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-center mb-4 italic">About Me</h2>
-            <p className="text-zinc-400 text-center mb-16 text-base sm:text-lg max-w-xl mx-auto">
-              Learn more about me and what makes my work stand out.
-            </p>
-            
-            {/* Two column cards */}
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
-              {/* Left Card - Bio */}
-              <GlowCard className="p-8 md:p-10">
-                <p className="text-zinc-300 leading-relaxed mb-5 text-base md:text-lg">
-                  I'm <span className="text-cyan-400 font-semibold">Jameson</span>, but most people know me as <span className="text-cyan-400 font-semibold">Notorious</span> or Jarmy05.
-                </p>
-                <p className="text-zinc-300 leading-relaxed mb-5 text-base md:text-lg">
-                  Been scripting since I was 11 - almost <span className="text-white font-semibold">6 years</span> now. Started out making Lua scripts for executors as I was very interested in finding vulnerabilities. Around 2 years ago I figured out I could make money from this and started doing <span className="text-cyan-400 font-semibold">whitehat work</span>.
-                </p>
-                <p className="text-zinc-300 leading-relaxed mb-5 text-base md:text-lg">
-                  Now I work with some of the <span className="text-white font-semibold">biggest games on Roblox</span> doing a lot more than just vulnerability finding. I have scripted in games with <span className="text-cyan-400 font-semibold">hundreds of millions of visits</span>.
-                </p>
-                <p className="text-zinc-300 leading-relaxed text-base md:text-lg">
-                  Since turning 16 I've been doing <span className="text-white font-semibold">full game dev work</span> - actual systems, gameplay, UI, the whole thing. If you need someone who knows the game from both sides, that's me.
-                </p>
-              </GlowCard>
+      <ScrollType />
 
-              {/* Right Card - Contact Info */}
-              <GlowCard className="p-8 md:p-10">
-                <p className="text-zinc-300 leading-relaxed mb-5 text-base md:text-lg">
-                  Whether you're looking for a <span className="text-white font-semibold">trusted developer</span> or need help with <span className="text-white font-semibold">finding vulnerabilities</span>, I'm here to help you protect and grow your project.
-                </p>
-                <p className="text-zinc-300 leading-relaxed mb-5 text-base md:text-lg">
-                  I specialize in <span className="text-cyan-400 font-semibold">scripting and game development</span>, ensuring your game reaches its <span className="text-white font-semibold">full potential</span>.
-                </p>
-                <p className="text-zinc-300 leading-relaxed mb-8 text-base md:text-lg">
-                  If you want to work with <span className="text-cyan-400 font-semibold">me</span> reach out and let's get started.
-                </p>
-                
-                {/* Contact Buttons */}
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <ContactButton 
-                    href="https://discord.com/users/959238547133595648"
-                    icon={discordLogo}
-                    label="Discord"
-                  />
-                  <ContactButton 
-                    href="https://www.roblox.com/users/37294166/profile"
-                    icon={robloxLogo}
-                    label="Roblox"
-                  />
-                </div>
-              </GlowCard>
-            </div>
-
-            {/* Roblox Profile Card */}
-            <div className="mb-8">
-              <RobloxProfileCard />
-            </div>
-
-            {/* Stats Row */}
-            <div className="grid grid-cols-2 gap-4 md:gap-6">
-              <StatCard value={`${projects.length}+`} label="Games Worked On" />
-              <StatCard value="6+" label="Years Experience" />
-            </div>
-          </div>
-        </section>
-
-        {/* Projects Section */}
-        <section id="projects" className="relative z-10 min-h-screen py-24 sm:py-32 px-4 sm:px-6">
-          <div className="max-w-[1600px] mx-auto">
-            <h2 className="text-5xl sm:text-6xl md:text-7xl font-black text-center mb-4 italic">Projects</h2>
-            <p className="text-zinc-400 text-center mb-4 text-base sm:text-lg max-w-xl mx-auto">
-              Games I've worked on, sorted by how many people are playing right now.
-            </p>
-            <div className="flex items-center justify-center gap-2 mb-16 text-sm text-zinc-500">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
-              </span>
-              Live player counts &amp; visits, updated every minute
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-              {sortedProjects.map((project) => (
-                <div key={project.universeId} className="animate-fade-up">
-                  <ProjectCard
-                    {...project}
-                    peakCcu={effectivePeak(project.universeId, project.peakCcu)}
-                    live={liveGames[project.universeId]}
-                  />
+      {/* GROWTH */}
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <AmbientArt images={[art("Steal with Spider")]} active={art("Steal with Spider")} strength={0.3} position="72% 55%" />
+        <div className="relative mx-auto grid w-full max-w-7xl 2xl:max-w-[1500px] items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+          <div>
+            <Reveal>
+              <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                <span className="h-px w-8 bg-[var(--red)]" />
+                Growth · Steal with Spider Arms
+              </div>
+              <h2 className="font-display text-4xl leading-[1.05] text-white xl:text-5xl">
+                Joined three days after launch. Helped grow it to 174K players online.
+              </h2>
+              <p className="mt-4 text-zinc-400">
+                Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26.
+              </p>
+            </Reveal>
+            <Reveal delay={80} className="mt-8 grid grid-cols-2 gap-3">
+              {[
+                { v: spiderArmsSummary.peak.toLocaleString("en-US"), l: "Peak hour (Dec 5, 16:00 UTC)" },
+                { v: "59.7K", l: "Peak on Nov 28, 2 days after I joined" },
+                { v: "54–58K", l: "Daily peak every day, Dec 1–4" },
+                { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
+              ].map((x) => (
+                <div key={x.l} className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] px-4 py-3">
+                  <div className="font-display text-2xl text-white">{x.v}</div>
+                  <div className="mt-0.5 text-xs text-zinc-500">{x.l}</div>
                 </div>
               ))}
-            </div>
+            </Reveal>
           </div>
-        </section>
-      </div>
+          <Reveal delay={120} className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-6">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2 px-2 md:px-0">
+              <span className="font-semibold text-white">Peak players online, per day</span>
+              <span className="text-xs text-zinc-500">{spiderArmsSummary.period} · UTC</span>
+            </div>
+            <Suspense fallback={<div className="h-[260px] md:h-[min(380px,45svh)]" />}>
+              <GrowthChart data={spiderArmsCcu} marker={{ day: spiderArmsSummary.joined, label: "I joined" }} />
+            </Suspense>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* WORK */}
+      <section id="work" data-snap className="bg-[var(--ink)] px-6 pt-24">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[1500px]">
+          <Heading
+            kicker="Selected work"
+            title="The biggest games I've worked on."
+            sub="Ranked by peak concurrent players. Live counts update every minute."
+          />
+          <StackedGames items={featured.map((p) => ({ ...p, peak: peakOf(p.universeId, p.peakCcu), live: liveGames[p.universeId] }))} />
+
+        </div>
+      </section>
+
+      {/* EVERYTHING ELSE */}
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-6 pt-20">
+        <AmbientArt images={rest.map((p) => p.image)} active={hoverArt ?? rest[0]?.image ?? null} strength={hoverArt ? 0.38 : 0.26} />
+        <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1340px]">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <h3 className="font-display text-2xl text-white md:text-3xl">Everything else</h3>
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <LiveDot /> Sorted by players now
+            </span>
+          </div>
+          <SpotlightGrid className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {(showAll ? rest : rest.slice(0, 8)).map((p, i) => (
+              <Reveal
+                key={p.universeId}
+                delay={(i % 8) * 70}
+                onHover={(on) => setHoverArt(on ? p.image : null)}
+                className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}
+              >
+                <Spot>
+                  <GameCard {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+                </Spot>
+              </Reveal>
+            ))}
+          </SpotlightGrid>
+          {rest.length > 8 && (
+            <div className="mt-6 flex justify-center">
+              <button
+                onClick={() => {
+                  if (showAll) scrollTo("work");
+                  setShowAll((v) => !v);
+                }}
+                className="rounded-full border border-white/15 px-7 py-3 font-semibold text-white transition-colors hover:border-white/40"
+              >
+                {showAll ? "Show fewer" : `Show all ${projects.length} games`}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <Services />
+
+      {/* ABOUT */}
+      <section id="about" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <AmbientArt
+          strength={0.28}
+          blobs={[
+            { src: art("Dungeon Quest"), x: "15%", y: "30%", size: "min(650px,55vw)" },
+            { src: art("Blind Shot"), x: "85%", y: "80%", size: "min(700px,60vw)" },
+          ]}
+        />
+        <div className="relative mx-auto grid max-w-7xl 2xl:max-w-[1500px] gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+          <Reveal>
+            <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+              <span className="h-px w-8 bg-[var(--red)]" />
+              About
+            </div>
+            <h2 className="font-display text-4xl leading-[1.05] text-white md:text-6xl">
+              Hi, I'm Jameson<span className="text-[var(--red)]">.</span>
+            </h2>
+            <p className="mt-4 text-lg text-zinc-400">Most people know me as Notorious or Jarmy05.</p>
+            <div className="mt-10 space-y-4">
+              <RobloxCard profile={stats?.profile} />
+              <div className="flex gap-3">
+                <a
+                  href={DISCORD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] py-4 font-semibold text-white transition-colors hover:border-white/20"
+                >
+                  <DiscordIcon /> Discord
+                </a>
+                <a
+                  href={ROBLOX_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] py-4 font-semibold text-white transition-colors hover:border-white/20"
+                >
+                  <img src={robloxLogo} alt="" className="h-5 w-5" /> Roblox
+                </a>
+              </div>
+            </div>
+          </Reveal>
+
+          <ScrollWords
+            className="space-y-6 text-xl leading-relaxed md:text-2xl"
+            paragraphs={[
+              "I've been scripting since I was 11, almost *6 *years now. I started out writing Lua scripts for executors because I was obsessed with finding vulnerabilities. Around 2 years ago I figured out I could make money from that and started doing *whitehat *work.",
+              "Now I work with some of the *biggest *games *on *Roblox, doing a lot more than finding vulnerabilities. I've scripted in games with *hundreds *of *millions *of *visits.",
+              "Since turning 16 I've been doing *full *game *dev *work: real systems, gameplay, UI, the whole thing. If you need someone who knows the game from both sides, that's me.",
+            ]}
+          />
+        </div>
+      </section>
+
+      {/* CTA */}
+      <footer data-snap className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--ink)] px-6 pb-10 pt-24">
+        <AmbientArt
+          strength={0.26}
+          blobs={[
+            { src: art("Shoot A Brainrot"), x: "20%", y: "40%", size: "min(600px,55vw)" },
+            { src: art("Dungeon Quest Reborn"), x: "80%", y: "35%", size: "min(600px,55vw)" },
+          ]}
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,46,77,0.18),transparent_65%)]" />
+        <div className="relative mx-auto flex w-full max-w-7xl 2xl:max-w-[1500px] flex-1 flex-col justify-center">
+          <p className="font-display text-2xl text-white md:text-4xl">Let's build something</p>
+          <div className="mt-2 md:mt-4">
+            <FillWord word="Unbreakable." />
+          </div>
+          <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--red)] px-8 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5"
+            >
+              <DiscordIcon /> Message me on Discord
+            </a>
+            <a
+              href={ROBLOX_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-white/15 px-8 py-4 font-semibold text-white transition-colors hover:border-white/40"
+            >
+              Roblox profile ↗
+            </a>
+          </div>
+        </div>
+        <div className="relative mx-auto mt-16 flex w-full max-w-7xl 2xl:max-w-[1500px] flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
+          <span>© {new Date().getFullYear()} Notorious</span>
+          <span>Scripting · Live ops · Anti-cheat · Full game dev</span>
+        </div>
+      </footer>
     </div>
   );
 };
