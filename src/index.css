@@ -218,3 +218,12 @@ html.lenis, html.lenis body { height: auto; }
 .scroll-word { color: rgba(243, 239, 233, 0.18); transition: color 0.35s ease; }
 .scroll-word.is-lit { color: #f3efe9; }
 .scroll-word-hi.is-lit { color: var(--red); }
+
+/* Hero load-in */
+@keyframes tile-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+.tile-in { opacity: 0; animation: tile-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-in { opacity: 0; animation: hero-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .tile-in, .hero-in { opacity: 1; animation: none; }
+}

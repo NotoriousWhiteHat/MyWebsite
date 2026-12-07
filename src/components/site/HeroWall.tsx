@@ -6,7 +6,15 @@ const tiles = [...projects, ...projects].slice(0, 36);
 const Wall = ({ className }: { className: string }) => (
   <div className={`absolute left-1/2 top-1/2 grid w-[160%] -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] grid-cols-4 gap-4 md:w-[130%] md:grid-cols-6 ${className}`}>
     {tiles.map((p, i) => (
-      <img key={i} src={p.image} alt="" loading="eager" decoding="async" className="aspect-video w-full rounded-xl object-cover" />
+      <img
+        key={i}
+        src={p.image}
+        alt=""
+        loading="eager"
+        decoding="async"
+        className="tile-in aspect-video w-full rounded-xl object-cover"
+        style={{ animationDelay: `${(i % 6) * 40 + Math.floor(i / 6) * 60}ms` }}
+      />
     ))}
   </div>
 );
@@ -20,7 +28,7 @@ const HeroWall = () => {
 
   useEffect(() => {
     const el = ref.current;
-    const host = el?.parentElement;
+    const host = (el?.closest("header") as HTMLElement | null) ?? el?.parentElement;
     if (!el || !host) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

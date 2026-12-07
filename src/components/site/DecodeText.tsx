@@ -7,7 +7,7 @@ const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@";
  * random glyphs, then locks in from left to right. Every letter keeps the
  * width of its final character, so the layout never jumps.
  */
-const DecodeText = ({ text, duration = 1100 }: { text: string; duration?: number }) => {
+const DecodeText = ({ text, duration = 1100, delay = 0 }: { text: string; duration?: number; delay?: number }) => {
   const [locked, setLocked] = useState(0);
   const [noise, setNoise] = useState<string[]>(() => text.split("").map(() => ""));
 
@@ -17,11 +17,11 @@ const DecodeText = ({ text, duration = 1100 }: { text: string; duration?: number
       setLocked(text.length);
       return;
     }
-    const start = performance.now();
+    const start = performance.now() + delay;
     let raf = 0;
     let lastSwap = 0;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
       const n = Math.floor(t * text.length);
       setLocked(n);
       if (now - lastSwap > 45) {
@@ -33,7 +33,7 @@ const DecodeText = ({ text, duration = 1100 }: { text: string; duration?: number
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [text, duration]);
+  }, [text, duration, delay]);
 
   return (
     <span aria-label={text}>
