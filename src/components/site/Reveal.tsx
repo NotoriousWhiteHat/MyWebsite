@@ -1,7 +1,17 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /** Fades/rises children in the first time they scroll into view. */
-const Reveal = ({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) => {
+const Reveal = ({
+  children,
+  className = "",
+  delay = 0,
+  onHover,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+  onHover?: (on: boolean) => void;
+}) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,7 +31,13 @@ const Reveal = ({ children, className = "", delay = 0 }: { children: ReactNode; 
   }, []);
 
   return (
-    <div ref={ref} className={`reveal ${className}`} style={{ animationDelay: `${delay}ms` }}>
+    <div
+      ref={ref}
+      className={`reveal ${className}`}
+      style={{ animationDelay: `${delay}ms` }}
+      onMouseEnter={onHover ? () => onHover(true) : undefined}
+      onMouseLeave={onHover ? () => onHover(false) : undefined}
+    >
       {children}
     </div>
   );

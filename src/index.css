@@ -227,3 +227,8 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .tile-in, .hero-in { opacity: 1; animation: none; }
 }
+
+/* Big screens: scale the whole layout up a notch so content fills the space */
+@media (min-width: 1700px) and (min-height: 950px) {
+  html { font-size: 18px; }
+}

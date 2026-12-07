@@ -29,7 +29,9 @@ const ROWS = [
  * Three huge rows. Hovering one slides its title, fills it red, dims the others,
  * and a thumbnail of a relevant game follows the cursor, cycling through games.
  */
-const ServiceRows = () => {
+export const SERVICE_IMAGES = ROWS.flatMap((r) => r.games.map(img));
+
+const ServiceRows = ({ onArt }: { onArt?: (src: string | null) => void }) => {
   const [active, setActive] = useState<number | null>(null);
   const [frame, setFrame] = useState(0);
   const follower = useRef<HTMLDivElement>(null);
@@ -71,6 +73,12 @@ const ServiceRows = () => {
   };
 
   const games = active != null ? ROWS[active].games : [];
+
+  // tell the section which game art to glow behind the rows
+  useEffect(() => {
+    onArt?.(active != null ? img(ROWS[active].games[frame % ROWS[active].games.length]) : null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, frame]);
 
   return (
     <div onMouseMove={onMove} onMouseLeave={() => setActive(null)} className="relative">

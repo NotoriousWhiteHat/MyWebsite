@@ -12,13 +12,16 @@ import Odometer from "@/components/site/Odometer";
 import ScrollType from "@/components/site/ScrollType";
 import StackedGames from "@/components/site/StackedGames";
 import FillWord from "@/components/site/FillWord";
-import ServiceRows from "@/components/site/ServiceRows";
+import ServiceRows, { SERVICE_IMAGES } from "@/components/site/ServiceRows";
+import AmbientArt from "@/components/site/AmbientArt";
 import SpotlightGrid, { Spot } from "@/components/site/SpotlightGrid";
 import ScrollWords from "@/components/site/ScrollWords";
 import Lenis from "lenis";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
+
+const art = (title: string) => projects.find((p) => p.title.trim().startsWith(title))?.image ?? "";
 
 const DISCORD_URL = "https://discord.com/users/959238547133595648";
 const ROBLOX_URL = "https://www.roblox.com/users/37294166/profile";
@@ -110,7 +113,7 @@ const WorkedWith = () => {
   const row = [...workedWith, ...workedWith, ...workedWith];
   return (
     <div aria-label="Worked with" className="relative border-y border-[var(--line)] bg-[var(--ink)] py-8">
-      <div className="mx-auto mb-5 flex max-w-7xl items-center gap-3 px-6 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+      <div className="mx-auto mb-5 flex max-w-7xl 2xl:max-w-[1500px] items-center gap-3 px-6 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
         <span className="h-px w-8 bg-[var(--red)]" />
         Worked with
       </div>
@@ -155,16 +158,20 @@ const Heading = ({ kicker, title, sub }: { kicker: string; title: string; sub?: 
 
 /* ---------- Services ---------- */
 
-const Services = () => (
+const Services = () => {
+  const [art, setArt] = useState<string | null>(null);
+  return (
   <section id="services" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-10 pt-20">
-    <div className="mx-auto w-full max-w-7xl">
+    <AmbientArt images={SERVICE_IMAGES} active={art ?? SERVICE_IMAGES[0]} strength={art ? 0.38 : 0.22} position="35% 60%" />
+    <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1500px]">
       <Heading kicker="What I do" title="Three jobs. One guy who knows the game from both sides." />
       <Reveal>
-        <ServiceRows />
+        <ServiceRows onArt={setArt} />
       </Reveal>
     </div>
   </section>
-);
+  );
+};
 
 /* ---------- Roblox profile ---------- */
 const RobloxCard = ({ profile }: { profile?: { followers: number; friends: number; following: number; avatarUrl: string | null } | null }) => {
@@ -201,6 +208,7 @@ const RobloxCard = ({ profile }: { profile?: { followers: number; friends: numbe
 const Index = () => {
   const { stats, isLoading } = useRobloxStats();
   const [showAll, setShowAll] = useState(false);
+  const [hoverArt, setHoverArt] = useState<string | null>(null);
 
   // Smooth, weighted scrolling (off for reduced motion and touch, which scrolls natively).
   useEffect(() => {
@@ -250,6 +258,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--ink)] text-[var(--bone)]">
+      <div aria-hidden className="grain pointer-events-none fixed inset-0 z-[45]" />
       <Nav />
 
       {/* HERO */}
@@ -303,9 +312,18 @@ const Index = () => {
       </header>
 
       {/* WORKED WITH + PROOF */}
-      <section data-snap className="flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">
-        <WorkedWith />
-        <div className="mx-auto grid w-full max-w-7xl px-6 grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-8">
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">
+        <AmbientArt
+          strength={0.3}
+          blobs={[
+            { src: art("Steal with Spider"), x: "12%", y: "75%", size: "min(700px,60vw)" },
+            { src: art("Lucky Islands"), x: "88%", y: "70%", size: "min(650px,55vw)" },
+          ]}
+        />
+        <div className="relative">
+          <WorkedWith />
+        </div>
+        <div className="relative mx-auto grid w-full max-w-7xl 2xl:max-w-[1500px] px-6 grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-8">
           {proof.map((p, i) => (
             <Reveal key={p.l} delay={i * 80} className="border-t border-[var(--line)] pt-6">
               <div className="mb-5 h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
@@ -320,8 +338,9 @@ const Index = () => {
       <ScrollType />
 
       {/* GROWTH */}
-      <section data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <AmbientArt images={[art("Steal with Spider")]} active={art("Steal with Spider")} strength={0.3} position="72% 55%" />
+        <div className="relative mx-auto grid w-full max-w-7xl 2xl:max-w-[1500px] items-center gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-12">
           <div>
             <Reveal>
               <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
@@ -363,7 +382,7 @@ const Index = () => {
 
       {/* WORK */}
       <section id="work" data-snap className="bg-[var(--ink)] px-6 pt-24">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-7xl 2xl:max-w-[1500px]">
           <Heading
             kicker="Selected work"
             title="The biggest games I've worked on."
@@ -375,9 +394,10 @@ const Index = () => {
       </section>
 
       {/* EVERYTHING ELSE */}
-      <section data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
-        <div className="mx-auto w-full max-w-7xl">
-          <div className="mb-8 flex items-end justify-between gap-4">
+      <section data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-6 pt-20">
+        <AmbientArt images={rest.map((p) => p.image)} active={hoverArt ?? rest[0]?.image ?? null} strength={hoverArt ? 0.38 : 0.26} />
+        <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1340px]">
+          <div className="mb-6 flex items-end justify-between gap-4">
             <h3 className="font-display text-2xl text-white md:text-3xl">Everything else</h3>
             <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
               <LiveDot /> Sorted by players now
@@ -388,6 +408,7 @@ const Index = () => {
               <Reveal
                 key={p.universeId}
                 delay={(i % 8) * 70}
+                onHover={(on) => setHoverArt(on ? p.image : null)}
                 className={!showAll && i >= 4 ? "lg:[@media(max-height:1000px)]:hidden" : ""}
               >
                 <Spot>
@@ -397,7 +418,7 @@ const Index = () => {
             ))}
           </SpotlightGrid>
           {rest.length > 8 && (
-            <div className="mt-8 flex justify-center">
+            <div className="mt-6 flex justify-center">
               <button
                 onClick={() => {
                   if (showAll) scrollTo("work");
@@ -415,8 +436,15 @@ const Index = () => {
       <Services />
 
       {/* ABOUT */}
-      <section id="about" data-snap className="flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
-        <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <section id="about" data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-12 pt-24">
+        <AmbientArt
+          strength={0.28}
+          blobs={[
+            { src: art("Dungeon Quest"), x: "15%", y: "30%", size: "min(650px,55vw)" },
+            { src: art("Blind Shot"), x: "85%", y: "80%", size: "min(700px,60vw)" },
+          ]}
+        />
+        <div className="relative mx-auto grid max-w-7xl 2xl:max-w-[1500px] gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <Reveal>
             <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
               <span className="h-px w-8 bg-[var(--red)]" />
@@ -462,8 +490,15 @@ const Index = () => {
 
       {/* CTA */}
       <footer data-snap className="relative flex min-h-[100svh] flex-col overflow-hidden bg-[var(--ink)] px-6 pb-10 pt-24">
+        <AmbientArt
+          strength={0.26}
+          blobs={[
+            { src: art("Shoot A Brainrot"), x: "20%", y: "40%", size: "min(600px,55vw)" },
+            { src: art("Dungeon Quest Reborn"), x: "80%", y: "35%", size: "min(600px,55vw)" },
+          ]}
+        />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[70%] bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,46,77,0.18),transparent_65%)]" />
-        <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
+        <div className="relative mx-auto flex w-full max-w-7xl 2xl:max-w-[1500px] flex-1 flex-col justify-center">
           <p className="font-display text-2xl text-white md:text-4xl">Let's build something</p>
           <div className="mt-2 md:mt-4">
             <FillWord word="Unbreakable." />
@@ -487,7 +522,7 @@ const Index = () => {
             </a>
           </div>
         </div>
-        <div className="relative mx-auto mt-16 flex w-full max-w-7xl flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
+        <div className="relative mx-auto mt-16 flex w-full max-w-7xl 2xl:max-w-[1500px] flex-col justify-between gap-2 border-t border-[var(--line)] pt-6 text-sm text-zinc-500 sm:flex-row">
           <span>© {new Date().getFullYear()} Notorious</span>
           <span>Scripting · Live ops · Anti-cheat · Full game dev</span>
         </div>
