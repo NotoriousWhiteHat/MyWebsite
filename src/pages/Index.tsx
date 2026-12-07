@@ -6,6 +6,9 @@ import Odometer from "@/components/site/Odometer";
 import GameCard from "@/components/site/GameCard";
 import Reveal from "@/components/site/Reveal";
 import LiveDot from "@/components/site/LiveDot";
+import DecodeText from "@/components/site/DecodeText";
+import CountUp from "@/components/site/CountUp";
+import TiltCard from "@/components/site/TiltCard";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
@@ -238,7 +241,10 @@ const Index = () => {
             Roblox scripter · Live ops · Anti-cheat
           </p>
           <h1 className="font-display text-[clamp(2.75rem,11vw,9.5rem)] leading-[0.9] text-white">
-            NOTORIOUS<span className="text-[var(--red)]">.</span>
+            <span className="whitespace-nowrap">
+              <DecodeText text="NOTORIOUS" />
+              <span className="text-[var(--red)]">.</span>
+            </span>
           </h1>
           <p className="mt-6 max-w-3xl text-lg font-medium text-zinc-300 md:text-2xl">
             I learned how games break. <span className="text-white">Now I make them unbreakable.</span>
@@ -282,7 +288,7 @@ const Index = () => {
           {proof.map((p, i) => (
             <Reveal key={p.l} delay={i * 80} className="border-t border-[var(--line)] pt-6">
               <div className="mb-5 h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
-              <div className="font-display text-3xl text-white sm:text-4xl xl:text-5xl">{p.v}</div>
+              <div className="font-display text-3xl text-white sm:text-4xl xl:text-5xl"><CountUp value={p.v} /></div>
               <div className="mt-3 font-semibold text-white">{p.l}</div>
               <p className="mt-1 text-sm text-zinc-500">{p.s}</p>
             </Reveal>
@@ -295,8 +301,8 @@ const Index = () => {
         <div className="mx-auto max-w-7xl">
           <Heading
             kicker="Growth · Steal with Spider Arms"
-            title="From 8K to 174K players online after I joined."
-            sub="Peak concurrent players per day, from the game's Roblox analytics. I started on live ops on Nov 26."
+            title="Joined three days after launch. Helped grow it to 174K players online."
+            sub="Peak concurrent players per day, from the game's Roblox analytics. I came on for live ops on Nov 26, when it was already climbing."
           />
           <Reveal className="grid gap-5 lg:grid-cols-[1fr_300px]">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-4 pt-6 md:p-8">
@@ -310,9 +316,9 @@ const Index = () => {
             </div>
             <div className="grid grid-cols-2 gap-5 lg:grid-cols-1">
               {[
-                { v: `${Math.round(spiderArmsSummary.peak / spiderArmsSummary.bestBefore)}×`, l: "Peak CCU vs. the best day before I joined" },
-                { v: "174K", l: "Peak players online (Dec 5)" },
-                { v: "8.2K", l: "Best peak before Nov 26" },
+                { v: spiderArmsSummary.peak.toLocaleString("en-US"), l: "Peak hour (Dec 5, 16:00 UTC)" },
+                { v: "59.7K", l: "Peak on Nov 28, 2 days after I joined" },
+                { v: "54–58K", l: "Daily peak every day, Dec 1–4" },
                 { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
               ].map((x) => (
                 <div key={x.l} className="flex flex-col justify-center rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] p-5">
@@ -336,7 +342,9 @@ const Index = () => {
           <div className="grid gap-5 md:grid-cols-3">
             {featured.map((p, i) => (
               <Reveal key={p.universeId} delay={i * 80}>
-                <GameCard {...p} size="lg" rank={i + 1} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+                <TiltCard>
+                  <GameCard {...p} size="lg" rank={i + 1} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
+                </TiltCard>
               </Reveal>
             ))}
           </div>
