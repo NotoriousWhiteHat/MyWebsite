@@ -278,7 +278,7 @@ const Index = () => {
           <p className="hero-in mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 sm:text-xs sm:tracking-[0.3em]" style={{ animationDelay: "250ms" }}>
             Roblox scripter · Live ops · Anti-cheat
           </p>
-          <h1 className="font-display text-[clamp(2.4rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
+          <h1 className="font-display text-[clamp(1.9rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
             <span className="whitespace-nowrap">
               <DecodeText text="NOTORIOUS" delay={350} />
               <span className="text-[var(--red)]">.</span>
@@ -334,7 +334,7 @@ const Index = () => {
           {proof.map((p, i) => (
             <Reveal key={p.l} delay={i * 80} className="border-t border-[var(--line)] pt-6">
               <div className="mb-5 h-1.5 w-1.5 rounded-full bg-[var(--red)]" />
-              <div className="font-display text-3xl text-white sm:text-4xl xl:text-5xl"><CountUp value={p.v} /></div>
+              <div className="font-display whitespace-nowrap text-[clamp(1.25rem,7vw,1.875rem)] text-white sm:text-4xl xl:text-5xl"><CountUp value={p.v} /></div>
               <div className="mt-3 font-semibold text-white">{p.l}</div>
               <p className="mt-1 text-sm text-zinc-500">{p.s}</p>
             </Reveal>
@@ -368,8 +368,8 @@ const Index = () => {
                 { v: "54–58K", l: "Daily peak every day, Dec 1–4" },
                 { v: `${spiderArmsSummary.avgD1}%`, l: "Day-1 retention (avg)" },
               ].map((x) => (
-                <div key={x.l} className="rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] px-4 py-3">
-                  <div className="font-display text-2xl text-white">{x.v}</div>
+                <div key={x.l} className="min-w-0 rounded-2xl border border-[var(--line)] bg-[var(--ink-2)] px-3 py-3 sm:px-4">
+                  <div className="font-display whitespace-nowrap text-[clamp(1rem,5.4vw,1.5rem)] text-white sm:text-2xl">{x.v}</div>
                   <div className="mt-0.5 text-xs text-zinc-500">{x.l}</div>
                 </div>
               ))}
@@ -517,7 +517,7 @@ const Index = () => {
               href={DISCORD_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--red)] px-8 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5"
+              className="inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full bg-[var(--red)] px-6 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5 sm:px-8"
             >
               <DiscordIcon /> Message me on Discord
             </a>

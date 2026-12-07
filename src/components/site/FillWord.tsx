@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useScrollProgress, prefersReducedMotion } from "@/hooks/useScrollProgress";
 
 /** A giant outlined word that fills with red, left to right, as it scrolls into view. */
@@ -17,10 +17,28 @@ const FillWord = ({ word }: { word: string }) => {
     el.style.setProperty("--p", `${p}%`);
   });
 
+  // Always fit the word to the container width, so it never runs off small screens.
+  useEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const fit = () => {
+      el.style.fontSize = "100px";
+      const w = el.scrollWidth;
+      const target = Math.min(box.clientWidth / w, 1.36) * 100; // cap ~136px (8.5rem)
+      el.style.fontSize = `${Math.floor(target * 0.98)}px`;
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [word]);
+
   return (
     <h2
       ref={ref}
-      className="font-display whitespace-nowrap text-[clamp(2.25rem,8.4vw,8.5rem)] uppercase leading-none"
+      className="font-display inline-block whitespace-nowrap uppercase leading-none"
       style={{
         color: "transparent",
         WebkitTextStroke: "1.5px rgba(243,239,233,0.45)",
