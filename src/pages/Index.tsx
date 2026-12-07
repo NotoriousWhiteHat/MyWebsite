@@ -6,7 +6,9 @@ import GameCard from "@/components/site/GameCard";
 import Reveal from "@/components/site/Reveal";
 import LiveDot from "@/components/site/LiveDot";
 import CountUp from "@/components/site/CountUp";
-import Hero from "@/components/site/Hero";
+import HeroWall from "@/components/site/HeroWall";
+import DecodeText from "@/components/site/DecodeText";
+import Odometer from "@/components/site/Odometer";
 import ScrollType from "@/components/site/ScrollType";
 import StackedGames from "@/components/site/StackedGames";
 import FillWord from "@/components/site/FillWord";
@@ -251,13 +253,54 @@ const Index = () => {
       <Nav />
 
       {/* HERO */}
-      <Hero
-        playing={playing}
-        gamesCount={projects.length}
-        discordUrl={DISCORD_URL}
-        discordIcon={<DiscordIcon />}
-        onSeeWork={() => scrollTo("work")}
-      />
+      <header data-snap className="grain relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden px-6 pb-10 pt-28">
+        <HeroWall />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_110%,rgba(255,46,77,0.22),transparent_55%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[var(--ink)]/60 via-transparent to-[var(--ink)]" />
+
+        <div className="relative z-10 flex w-full max-w-6xl flex-col items-center text-center">
+          <p className="hero-in mb-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 sm:text-xs sm:tracking-[0.3em]" style={{ animationDelay: "250ms" }}>
+            Roblox scripter · Live ops · Anti-cheat
+          </p>
+          <h1 className="font-display text-[clamp(2.75rem,min(11vw,17svh),9.5rem)] leading-[0.9] text-white">
+            <span className="whitespace-nowrap">
+              <DecodeText text="NOTORIOUS" delay={350} />
+              <span className="text-[var(--red)]">.</span>
+            </span>
+          </h1>
+          <p className="hero-in mt-6 max-w-3xl text-lg font-medium text-zinc-300 md:text-2xl" style={{ animationDelay: "900ms" }}>
+            I learned how games break. <span className="text-white">Now I make them unbreakable.</span>
+          </p>
+
+          <div style={{ animationDelay: "1000ms" }} className="hero-in mt-[min(3.5rem,5svh)] w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-black/40 px-6 py-[min(2rem,3.5svh)] backdrop-blur-sm md:px-10">
+            <div className="flex items-center justify-center gap-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+              <LiveDot on={playing != null} />
+              Playing my games right now
+            </div>
+            <div className="font-display mt-4 text-[clamp(3rem,min(11vw,13svh),7.5rem)] leading-none text-white">
+              <Odometer value={playing} />
+            </div>
+          </div>
+
+          <div className="hero-in mt-[min(2.5rem,4svh)] flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "1100ms" }}>
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-[var(--red)] px-7 py-3.5 font-semibold text-white transition-transform hover:-translate-y-0.5"
+            >
+              <DiscordIcon />
+              Message me on Discord
+            </a>
+            <button
+              onClick={() => scrollTo("work")}
+              className="inline-flex items-center justify-center rounded-full border border-white/15 px-7 py-3.5 font-semibold text-white transition-colors hover:border-white/40"
+            >
+              See the work ↓
+            </button>
+          </div>
+        </div>
+      </header>
 
       {/* WORKED WITH + PROOF */}
       <section data-snap className="flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">
