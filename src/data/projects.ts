@@ -15,6 +15,7 @@ export const workedWith = [
   { name: "Misfits", url: "https://misfitsgaming.gg/" },
   { name: "Chartis", url: "https://www.chartis.gg/" },
   { name: "Indigo", url: "https://www.indg.vc/" },
+  { name: "Voldex", url: "https://voldex.com/" },
   { name: "Cruz", url: "https://www.youtube.com/@Cruz" },
 ];
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useRobloxStats, formatCompact, formatNumber } from "@/hooks/useRobloxStats";
 import { projects, workedWith } from "@/data/projects";
 import robloxLogo from "@/assets/roblox-logo.png";
@@ -9,6 +9,7 @@ import LiveDot from "@/components/site/LiveDot";
 import DecodeText from "@/components/site/DecodeText";
 import CountUp from "@/components/site/CountUp";
 import TiltCard from "@/components/site/TiltCard";
+import AntiCheatSandbox from "@/components/site/AntiCheatSandbox";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
 const GrowthChart = lazy(() => import("@/components/site/GrowthChart"));
@@ -25,36 +26,72 @@ const DiscordIcon = ({ className = "h-5 w-5" }: { className?: string }) => (
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 /* ---------- Nav ---------- */
-const Nav = () => (
-  <nav className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
-    <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-black/50 p-1.5 pl-5 backdrop-blur-md">
-      <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="font-display mr-3 text-sm text-white">
-        N<span className="text-[var(--red)]">.</span>
-      </button>
-      {[
-        ["work", "Work"],
-        ["services", "Services"],
-        ["about", "About"],
-      ].map(([id, label]) => (
-        <button
-          key={id}
-          onClick={() => scrollTo(id)}
-          className="hidden rounded-full px-3 py-1.5 text-sm font-medium text-zinc-400 transition-colors hover:text-white sm:block"
-        >
-          {label}
-        </button>
-      ))}
-      <a
-        href={DISCORD_URL}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="ml-1 rounded-full bg-[var(--bone)] px-4 py-1.5 text-sm font-semibold text-black transition-colors hover:bg-white"
-      >
-        Hire me
-      </a>
-    </div>
-  </nav>
-);
+const NAV = [
+  ["work", "Work"],
+  ["demo", "Try to cheat"],
+  ["services", "Services"],
+  ["about", "About"],
+] as const;
+
+const Nav = () => {
+  const [active, setActive] = useState<string>("");
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? window.scrollY / max : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    NAV.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      io.disconnect();
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="fixed inset-x-0 top-0 z-[60] h-[2px] bg-transparent">
+        <div className="h-full origin-left bg-[var(--red)]" style={{ transform: `scaleX(${progress})` }} />
+      </div>
+      <nav className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+        <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-black/60 p-1.5 pl-5 backdrop-blur-md">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="font-display mr-3 text-sm text-white" aria-label="Back to top">
+            N<span className="text-[var(--red)]">.</span>
+          </button>
+          {NAV.map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => scrollTo(id)}
+              className={`hidden rounded-full px-3 py-1.5 text-sm font-medium transition-colors md:block ${
+                active === id ? "bg-white/10 text-white" : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+          <a
+            href={DISCORD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-1 rounded-full bg-[var(--bone)] px-4 py-1.5 text-sm font-semibold text-black transition-colors hover:bg-white"
+          >
+            Hire me
+          </a>
+        </div>
+      </nav>
+    </>
+  );
+};
 
 /* ---------- Worked with marquee ---------- */
 const WorkedWith = () => {
@@ -190,6 +227,7 @@ const RobloxCard = ({ profile }: { profile?: { followers: number; friends: numbe
 /* ---------- Page ---------- */
 const Index = () => {
   const { stats, isLoading } = useRobloxStats();
+  const [showAll, setShowAll] = useState(false);
   const liveGames = stats?.games ?? {};
   const livePeaks = stats?.peaks ?? {};
   const peakOf = (id: string, base: number) => Math.max(base, livePeaks[id] ?? 0);
@@ -356,17 +394,45 @@ const Index = () => {
             </span>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {rest.map((p) => (
+            {(showAll ? rest : rest.slice(0, 8)).map((p) => (
               <GameCard key={p.universeId} {...p} peak={peakOf(p.universeId, p.peakCcu)} live={liveGames[p.universeId]} />
             ))}
           </div>
+          {rest.length > 8 && (
+            <div className="mt-10 flex justify-center">
+              <button
+                onClick={() => {
+                  if (showAll) scrollTo("work");
+                  setShowAll((v) => !v);
+                }}
+                className="rounded-full border border-white/15 px-7 py-3 font-semibold text-white transition-colors hover:border-white/40"
+              >
+                {showAll ? "Show fewer" : `Show all ${projects.length} games`}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* DEMO */}
+      <section id="demo" className="relative bg-[var(--ink)] px-6 py-28 md:py-36">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,46,77,0.08),transparent_60%)]" />
+        <div className="relative mx-auto max-w-7xl">
+          <Heading
+            kicker="Try it"
+            title="Try to cheat. My server is watching."
+            sub="A tiny version of how I protect games: your client says where you are, the server decides. Grab the 3 coins, legit or not."
+          />
+          <Reveal>
+            <AntiCheatSandbox />
+          </Reveal>
         </div>
       </section>
 
       <Services />
 
       {/* ABOUT */}
-      <section id="about" className="border-t border-[var(--line)] bg-[var(--ink)] px-6 py-28 md:py-36">
+      <section id="about" className="bg-[var(--ink)] px-6 py-28 md:py-36">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <Reveal>
             <div className="mb-4 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">

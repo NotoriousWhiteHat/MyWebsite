@@ -9,17 +9,6 @@ interface Props extends Project {
   rank?: number;
 }
 
-const PeopleIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden>
-    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-  </svg>
-);
-const PlayIcon = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5" aria-hidden>
-    <path d="M8 5v14l11-7z" />
-  </svg>
-);
-
 const GameCard = ({ title, image, visits, live, peak, role, gameLink, groupLink, size = "md", rank }: Props) => {
   const isLive = !!live;
   const visitsLabel = isLive ? formatCompact(live!.visits) : visits;
@@ -31,7 +20,7 @@ const GameCard = ({ title, image, visits, live, peak, role, gameLink, groupLink,
         href={gameLink}
         target="_blank"
         rel="noopener noreferrer"
-        className={`relative block w-full overflow-hidden ${lg ? "aspect-[4/3]" : "aspect-video"}`}
+        className={`relative block w-full overflow-hidden ${lg ? "aspect-[16/10]" : "aspect-video"}`}
         aria-label={`Play ${title} on Roblox`}
       >
         <img
@@ -40,47 +29,48 @@ const GameCard = ({ title, image, visits, live, peak, role, gameLink, groupLink,
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
-
-        {rank != null && (
-          <span className="font-display absolute left-4 top-3 text-5xl text-white/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:text-6xl">
-            {String(rank).padStart(2, "0")}
-          </span>
-        )}
-
-        <div className="absolute right-3 top-3 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 backdrop-blur-sm">
+        <div className="absolute right-3 top-3 flex items-center gap-2 rounded-full border border-white/10 bg-black/75 px-3 py-1.5 backdrop-blur-sm">
           <LiveDot on={isLive && live!.playing > 0} />
           <span className="text-xs font-bold tabular-nums text-white">{isLive ? formatCompact(live!.playing) : "—"}</span>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">playing</span>
         </div>
-
-        <div className="absolute inset-x-0 bottom-0 p-4 md:p-5">
-          <h3 className={`font-display leading-tight text-white ${lg ? "text-2xl md:text-3xl" : "text-lg"}`}>{title}</h3>
-          <div className="mt-2 flex items-center gap-4 text-xs font-semibold text-zinc-300">
-            <span className="flex items-center gap-1.5">
-              <PeopleIcon />
-              <span className="tabular-nums text-white">{formatCompact(peak)}</span> peak
-            </span>
-            <span className="flex items-center gap-1.5">
-              <PlayIcon />
-              <span className="tabular-nums text-white">{visitsLabel}</span> visits
-            </span>
-          </div>
-        </div>
       </a>
 
-      <div className="flex flex-1 items-end justify-between gap-3 border-t border-[var(--line)] px-4 py-3 md:px-5">
-        <p className="text-sm leading-snug text-zinc-400">{role}</p>
-        {groupLink && (
-          <a
-            href={groupLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-500 transition-colors hover:text-[var(--red)]"
-          >
-            Group ↗
-          </a>
-        )}
+      <div className={`flex flex-1 flex-col ${lg ? "p-5 md:p-6" : "p-4"}`}>
+        <div className="flex items-start gap-3">
+          {rank != null && <span className="font-display text-xl leading-tight text-[var(--red)] md:text-2xl">{String(rank).padStart(2, "0")}</span>}
+          <h3 className={`font-display leading-tight text-white ${lg ? "text-xl md:text-2xl" : "text-base"}`}>
+            <a href={gameLink} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--red)]">
+              {title}
+            </a>
+          </h3>
+        </div>
+
+        <dl className="mb-4 mt-3 flex items-center gap-5 text-sm">
+          <div>
+            <dt className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Peak CCU</dt>
+            <dd className="font-bold tabular-nums text-white">{formatCompact(peak)}</dd>
+          </div>
+          <div className="h-7 w-px bg-[var(--line)]" />
+          <div>
+            <dt className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Visits</dt>
+            <dd className="font-bold tabular-nums text-white">{visitsLabel}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-[var(--line)] pt-3">
+          <p className="text-sm leading-snug text-zinc-400">{role}</p>
+          {groupLink && (
+            <a
+              href={groupLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-500 transition-colors hover:text-[var(--red)]"
+            >
+              Group ↗
+            </a>
+          )}
+        </div>
       </div>
     </article>
   );
