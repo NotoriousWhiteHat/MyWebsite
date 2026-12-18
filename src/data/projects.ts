@@ -81,6 +81,16 @@ export const projects: Project[] = [
     groupLink: "https://www.roblox.com/communities/948396541/Dino-Playground"
   },
   {
+    title: "Build an AI",
+    image: "https://i.imgur.com/jSmglDW.png",
+    universeId: "10776505075",
+    visits: "—",
+    peakCcu: 86000,
+    role: "Live Ops",
+    gameLink: "https://www.roblox.com/games/125668991074299/Build-an-AI",
+    groupLink: "https://www.roblox.com/communities/462910444/dog-go-brrrrr#!/about"
+  },
+  {
     title: "Steal with Spider Arms🕷️",
     image: "https://i.imgur.com/nZEB9uv.png",
     universeId: "10776408857",
