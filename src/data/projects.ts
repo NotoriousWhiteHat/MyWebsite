@@ -86,7 +86,7 @@ export const projects: Project[] = [
     universeId: "10778768941",
     visits: "—",
     peakCcu: 19300,
-    role: "",
+    role: "Live Ops",
     gameLink: "https://www.roblox.com/games/77455314188256/Destroy-Planets-for-Powers",
     groupLink: "https://www.roblox.com/communities/252738393/Busted-Bricks-Studios#!/about"
   },
@@ -96,7 +96,7 @@ export const projects: Project[] = [
     universeId: "10773549401",
     visits: "—",
     peakCcu: 3500,
-    role: "",
+    role: "Live Ops",
     gameLink: "https://www.roblox.com/games/96893966526758/THE-WOODS",
     groupLink: "https://www.roblox.com/communities/132546517/Indaru-Interactive#!/about"
   },
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     universeId: "10773746053",
     visits: "—",
     peakCcu: 2800,
-    role: "",
+    role: "Live Ops",
     gameLink: "https://www.roblox.com/games/72100677148649/Backrooms-1000-Levels",
     groupLink: "https://www.roblox.com/communities/413492975/D-B-P-Studios#!/about"
   },
@@ -116,7 +116,7 @@ export const projects: Project[] = [
     universeId: "10780081938",
     visits: "—",
     peakCcu: 735,
-    role: "",
+    role: "Live Ops",
     gameLink: "https://www.roblox.com/games/75952057452380/Throw-Bananas-for-Lethal-Apes",
     groupLink: "https://www.roblox.com/communities/878909550/Anime-Throw-games#!/about"
   },
