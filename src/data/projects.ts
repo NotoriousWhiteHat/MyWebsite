@@ -81,6 +81,46 @@ export const projects: Project[] = [
     groupLink: "https://www.roblox.com/communities/948396541/Dino-Playground"
   },
   {
+    title: "Destroy Planets for Powers",
+    image: "https://i.imgur.com/57nPid1.png",
+    universeId: "10778768941",
+    visits: "—",
+    peakCcu: 19300,
+    role: "",
+    gameLink: "https://www.roblox.com/games/77455314188256/Destroy-Planets-for-Powers",
+    groupLink: "https://www.roblox.com/communities/252738393/Busted-Bricks-Studios#!/about"
+  },
+  {
+    title: "THE WOODS",
+    image: "https://i.imgur.com/j23EwrG.png",
+    universeId: "10773549401",
+    visits: "—",
+    peakCcu: 3500,
+    role: "",
+    gameLink: "https://www.roblox.com/games/96893966526758/THE-WOODS",
+    groupLink: "https://www.roblox.com/communities/132546517/Indaru-Interactive#!/about"
+  },
+  {
+    title: "Backrooms: 1000 Levels",
+    image: "https://i.imgur.com/OUXwoea.png",
+    universeId: "10773746053",
+    visits: "—",
+    peakCcu: 2800,
+    role: "",
+    gameLink: "https://www.roblox.com/games/72100677148649/Backrooms-1000-Levels",
+    groupLink: "https://www.roblox.com/communities/413492975/D-B-P-Studios#!/about"
+  },
+  {
+    title: "Throw Bananas for Lethal Apes",
+    image: "https://i.imgur.com/Vbf4KLt.png",
+    universeId: "10780081938",
+    visits: "—",
+    peakCcu: 735,
+    role: "",
+    gameLink: "https://www.roblox.com/games/75952057452380/Throw-Bananas-for-Lethal-Apes",
+    groupLink: "https://www.roblox.com/communities/878909550/Anime-Throw-games#!/about"
+  },
+  {
     title: "Build an AI",
     image: "https://i.imgur.com/jSmglDW.png",
     universeId: "10776505075",
