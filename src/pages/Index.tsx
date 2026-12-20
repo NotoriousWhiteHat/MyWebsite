@@ -234,9 +234,8 @@ const Index = () => {
   const { featured, rest } = useMemo(() => {
     const byPeak = [...projects].sort((a, b) => peakOf(b.universeId, b.peakCcu) - peakOf(a.universeId, a.peakCcu));
     const featured = byPeak.slice(0, 3);
-    const rest = byPeak
-      .slice(3)
-      .sort(
+    // every game, top 3 included, sorted by who's playing right now
+    const rest = [...byPeak].sort(
         (a, b) =>
           (liveGames[b.universeId]?.playing ?? -1) - (liveGames[a.universeId]?.playing ?? -1) ||
           peakOf(b.universeId, b.peakCcu) - peakOf(a.universeId, a.peakCcu)
@@ -402,11 +401,12 @@ const Index = () => {
 
       {/* EVERYTHING ELSE */}
       <section data-snap className="relative flex min-h-[100svh] flex-col justify-center bg-[var(--ink)] px-6 pb-6 pt-20">
+        <span id="all-games" className="absolute top-0" aria-hidden />
         <AmbientArt images={rest.map((p) => p.image)} active={hoverArt ?? rest[0]?.image ?? null} strength={hoverArt ? 0.38 : 0.26} />
         <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[1340px]">
           <div className="mb-6 flex items-end justify-between gap-4">
             <h3 className="font-display text-2xl text-white md:text-3xl">
-              Everything else <span className="ml-1 align-middle text-xs font-sans font-semibold text-zinc-500 sm:hidden">swipe →</span>
+              All games <span className="ml-1 align-middle text-xs font-sans font-semibold text-zinc-500 sm:hidden">swipe →</span>
             </h3>
             <span className="hidden items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 sm:flex">
               <LiveDot /> Sorted by players now
@@ -430,7 +430,7 @@ const Index = () => {
             <div className="mt-6 flex justify-center">
               <button
                 onClick={() => {
-                  if (showAll) scrollTo("work");
+                  if (showAll) scrollTo("all-games");
                   setShowAll((v) => !v);
                 }}
                 className="rounded-full border border-white/15 px-7 py-3 font-semibold text-white transition-colors hover:border-white/40"
