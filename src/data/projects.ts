@@ -81,6 +81,16 @@ export const projects: Project[] = [
     groupLink: "https://www.roblox.com/communities/948396541/Dino-Playground"
   },
   {
+    title: "They Remember You",
+    image: "https://i.imgur.com/iI7K9ra.png",
+    universeId: "10774498904",
+    visits: "—",
+    peakCcu: 16700,
+    role: "",
+    gameLink: "https://www.roblox.com/games/82741672823049/They-remember-you",
+    groupLink: "https://www.roblox.com/communities/387970534/Horror-Birds#!/about"
+  },
+  {
     title: "Destroy Planets for Powers",
     image: "https://i.imgur.com/57nPid1.png",
     universeId: "10778768941",
