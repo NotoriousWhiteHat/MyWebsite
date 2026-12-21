@@ -86,7 +86,7 @@ export const projects: Project[] = [
     universeId: "10774498904",
     visits: "—",
     peakCcu: 16700,
-    role: "",
+    role: "Live Ops",
     gameLink: "https://www.roblox.com/games/82741672823049/They-remember-you",
     groupLink: "https://www.roblox.com/communities/387970534/Horror-Birds#!/about"
   },
