@@ -16,6 +16,7 @@ import ServiceRows, { SERVICE_IMAGES } from "@/components/site/ServiceRows";
 import AmbientArt from "@/components/site/AmbientArt";
 import SpotlightGrid, { Spot } from "@/components/site/SpotlightGrid";
 import ScrollWords from "@/components/site/ScrollWords";
+import Crowd from "@/components/site/crowd/Crowd";
 import Lenis from "lenis";
 import { spiderArmsCcu, spiderArmsSummary } from "@/data/growth";
 
@@ -316,6 +317,9 @@ const Index = () => {
           </div>
         </div>
       </header>
+
+      {/* THE CROWD: one dot per person playing right now */}
+      <Crowd live={liveGames} />
 
       {/* WORKED WITH + PROOF */}
       <section data-snap className="relative flex min-h-[100svh] flex-col justify-center gap-16 bg-[var(--ink)] py-24 md:gap-24">

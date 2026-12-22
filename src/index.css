@@ -232,3 +232,11 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-width: 1700px) and (min-height: 950px) {
   html { font-size: 18px; }
 }
+
+/* The crowd: labels under each game's picture */
+.crowd-label { position: absolute; font-size: 12px; line-height: 1.3; color: #a1a1aa; }
+.crowd-label b { display: block; font: 400 16px/1.15 "Dela Gothic One", "Inter", sans-serif; color: var(--bone); font-variant-numeric: tabular-nums; }
+.crowd-label span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crowd-head b { font-size: 22px; }
+.crowd-head span { font-size: 14px; }
+@media (max-width: 700px) { .crowd-label { font-size: 11px; } .crowd-label b { font-size: 13px; } .crowd-head b { font-size: 17px; } .crowd-head span { font-size: 12px; } }
