@@ -291,7 +291,7 @@ const Index = () => {
           <div style={{ animationDelay: "1000ms" }} className="hero-in mt-[min(3.5rem,5svh)] w-full max-w-3xl rounded-3xl border border-[var(--line)] bg-black/40 px-6 py-[min(2rem,3.5svh)] backdrop-blur-sm md:px-10">
             <div className="flex items-center justify-center gap-2.5 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
               <LiveDot on={playing != null} />
-              Playing my games right now
+              <span>Playing games I've <br className="sm:hidden" />worked on right now</span>
             </div>
             <div className="font-display mt-4 text-[clamp(3rem,min(11vw,13svh),7.5rem)] leading-none text-white">
               <Odometer value={playing} />
