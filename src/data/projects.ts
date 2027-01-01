@@ -19,6 +19,9 @@ export const workedWith = [
   { name: "Cruz", url: "https://www.youtube.com/@Cruz" },
 ];
 
+/** The game's own thumbnail, straight from Roblox. Nothing to upload, and it follows the game when it changes. */
+const robloxArt = (universeId: string) => `/.netlify/functions/game-art?id=${universeId}`;
+
 export const projects: Project[] = [
   {
     title: "TNT Sandbox",
@@ -89,6 +92,36 @@ export const projects: Project[] = [
     role: "Live Ops",
     gameLink: "https://www.roblox.com/games/82741672823049/They-remember-you",
     groupLink: "https://www.roblox.com/communities/387970534/Horror-Birds#!/about"
+  },
+  {
+    title: "Fishing Deeper",
+    image: robloxArt("10789829779"),
+    universeId: "10789829779",
+    visits: "770.7K",
+    peakCcu: 2452,
+    role: "Live Ops",
+    gameLink: "https://www.roblox.com/games/108135871122210/Fishing-Deeper",
+    groupLink: "https://www.roblox.com/communities/890870294/Fishing-so-Deep"
+  },
+  {
+    title: "Survive A Hurricane",
+    image: robloxArt("10778910269"),
+    universeId: "10778910269",
+    visits: "818.3K",
+    peakCcu: 3642,
+    role: "Live Ops",
+    gameLink: "https://www.roblox.com/games/104669486167024/Survive-A-Hurricane",
+    groupLink: "https://www.roblox.com/communities/551220955/fun-destructive-stuff"
+  },
+  {
+    title: "Build a Mechanic Shop",
+    image: robloxArt("10780881474"),
+    universeId: "10780881474",
+    visits: "1.0M",
+    peakCcu: 2222,
+    role: "Live Ops",
+    gameLink: "https://www.roblox.com/games/124722876362347/Build-a-Mechanic-Shop",
+    groupLink: "https://www.roblox.com/communities/396385228/Red-Sea-Games"
   },
   {
     title: "Destroy Planets for Powers",
