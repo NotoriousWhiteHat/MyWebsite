@@ -113,7 +113,11 @@ const spots = (id: string, n: number) => {
   }
   const have = base.length / 2, out = new Float32Array(n * 2);
   if (n > have * 1.5) {
-    for (let i = 0; i < n; i++) { out[2 * i] = (0.5 + i * 0.7548776662) % 1; out[2 * i + 1] = (0.5 + i * 0.569840291) % 1; } // R2 sequence: even at any n
+    // R2 sequence: even at any n. Each dot is nudged by up to half a gap, so they don't line up in stripes.
+    const gx = 1 / Math.sqrt(n * RATIO), gy = Math.sqrt(RATIO / n);
+    let seed = 11;
+    const nudge = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+    for (let i = 0; i < n; i++) { out[2 * i] = (1.5 + i * 0.7548776662 + nudge() * gx) % 1; out[2 * i + 1] = (1.5 + i * 0.569840291 + nudge() * gy) % 1; }
     return out;
   }
   out.set(base.subarray(0, Math.min(n, have) * 2));
