@@ -98,7 +98,7 @@ export const projects: Project[] = [
     image: robloxArt("10789829779"),
     universeId: "10789829779",
     visits: "770.7K",
-    peakCcu: 1024,
+    peakCcu: 2452,
     role: "Live Ops",
     gameLink: "https://www.roblox.com/games/108135871122210/Fishing-Deeper",
     groupLink: "https://www.roblox.com/communities/890870294/Fishing-so-Deep"
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     image: robloxArt("10778910269"),
     universeId: "10778910269",
     visits: "818.3K",
-    peakCcu: 2530,
+    peakCcu: 3642,
     role: "Live Ops",
     gameLink: "https://www.roblox.com/games/104669486167024/Survive-A-Hurricane",
     groupLink: "https://www.roblox.com/communities/551220955/fun-destructive-stuff"
@@ -118,7 +118,7 @@ export const projects: Project[] = [
     image: robloxArt("10780881474"),
     universeId: "10780881474",
     visits: "1.0M",
-    peakCcu: 405,
+    peakCcu: 2222,
     role: "Live Ops",
     gameLink: "https://www.roblox.com/games/124722876362347/Build-a-Mechanic-Shop",
     groupLink: "https://www.roblox.com/communities/396385228/Red-Sea-Games"
